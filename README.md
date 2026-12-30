@@ -1,3 +1,6 @@
+# Nimo Labs
+
+Nimo Labs is a modern, interactive website for a robotics education company. It is designed to help students, parents, schools, and workshops discover robotics programs, explore training opportunities, book services, and learn about the brand through a polished digital experience.
 
 ## Why this website is useful
 
