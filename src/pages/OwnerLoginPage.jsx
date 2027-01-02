@@ -1,22 +1,18 @@
+import ProgramHeading from '../components/ProgramHeading'
 import { useState } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
-import LoadingScreen from '../components/LoadingScreen'
 
 const syne = { fontFamily: "'Syne', sans-serif" }
 const dmSans = { fontFamily: "'DM Sans', sans-serif" }
 
 export default function OwnerLoginPage() {
   const navigate = useNavigate()
-  const location = useLocation()
   const { login } = useOwnerAuth()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [showLoadingScreen, setShowLoadingScreen] = useState(
-    () => Boolean(location.state?.fromInternalNav)
-  )
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -33,21 +29,12 @@ export default function OwnerLoginPage() {
     }
   }
 
-  if (showLoadingScreen) {
-    return <LoadingScreen onComplete={() => setShowLoadingScreen(false)} />
-  }
-
   return (
     <div className="min-h-screen bg-[#020203] flex items-center justify-center px-4">
       <div className="w-full max-w-md">
         {/* Logo/Title */}
-        <div className="text-center mb-10 flex flex-col items-center">
-          <div className="w-16 h-16 rounded-2xl overflow-hidden border border-[#FF6B35]/40 p-1 bg-black/60 shadow-[0_0_30px_rgba(255,107,53,0.25)] mb-4">
-            <img src="/nimo_logo.jpeg" alt="Nimo Labs Logo" className="w-full h-full object-cover rounded-xl" />
-          </div>
-          <h1 className="text-4xl font-bold text-white mb-2" style={syne}>
-            Owner Login
-          </h1>
+        <div className="text-center mb-12">
+          <ProgramHeading as="h1" centered badge="Nimo Labs" first="Owner" second="Login" />
           <p className="text-white/60" style={dmSans}>
             Edit your website content
           </p>
