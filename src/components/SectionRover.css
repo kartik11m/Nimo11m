@@ -1,0 +1,16 @@
+.section-rover {
+  position:relative;
+  margin:clamp(26px,4vw,60px) 0 0;
+  pointer-events:none;
+  background:repeating-linear-gradient(90deg,#96dafa50 0 1px,transparent 1px 24px) left bottom / 100% 5px no-repeat;
+}
+.section-rover:before,.section-rover:after {
+  content:"";position:absolute;bottom:6px;left:0;height:1px;width:100%;background:#79e0ff42;
+}
+.section-rover:after {
+  width:var(--driven,0);background:linear-gradient(90deg,#04c8db35,#42f9ff);box-shadow:0 0 9px #00e5ff70;
+}
+.section-rover canvas {
+  position:relative;z-index:1;display:block;width:clamp(110px,15vw,202px);height:auto;aspect-ratio:3/2;
+  filter:drop-shadow(0 3px 7px #00bcff30);
+}
