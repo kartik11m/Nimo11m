@@ -1,3 +1,4 @@
+import { ownerAccent } from '../styles/accents'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
@@ -92,7 +93,7 @@ export default function AddCourseButton({ onCourseAdded }) {
     <>
       <button
         onClick={() => setShowForm(true)}
-        className="px-6 py-3 text-sm font-bold rounded-lg bg-gradient-to-r from-[#FF6B35] to-[#FF8A50] text-white hover:from-[#FF8A50] hover:to-[#FFA070] transition-all duration-300 shadow-lg hover:shadow-xl"
+        className="owner-action" style={ownerAccent('orange')}
       >
         + Add New Course
       </button>
@@ -260,7 +261,7 @@ export default function AddCourseButton({ onCourseAdded }) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="flex-1 px-4 py-3 bg-gradient-to-r from-[#FF6B35] to-[#FF8A50] text-white rounded font-semibold hover:from-[#FF8A50] hover:to-[#FFA070] disabled:opacity-50 transition-all"
+                  className="owner-action flex-1" style={ownerAccent('orange')}
                 >
                   {loading ? 'Creating...' : 'Create Course'}
                 </button>
