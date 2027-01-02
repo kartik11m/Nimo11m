@@ -1,3 +1,4 @@
+import ProgramHeading from './ProgramHeading'
 import { useEffect, useState } from "react";
 import EditableText from './EditableText';
 import { useOwnerAuth } from '../context/OwnerAuthContext';
@@ -170,9 +171,12 @@ export default function SummerCampBanner() {
     return () => document.head.removeChild(link);
   }, []);
 
+  const campStart = new Date(campDateString)
+  if (!isOwner && !(campStart.getTime() > Date.now())) return null
+
   return (
     <div
-      className="relative overflow-hidden px-12 py-[72px]"
+      className="relative overflow-hidden px-6 md:px-12 py-[72px]"
       style={{
         background:   C.bg,
         borderTop:    "1px solid rgba(255,255,255,.055)",
@@ -255,112 +259,11 @@ export default function SummerCampBanner() {
       <div className="relative z-[2] max-w-5xl mx-auto flex items-start justify-between gap-14 flex-wrap">
 
         {/* ════ LEFT ════ */}
-        <div className="flex-1 min-w-[300px]">
+        <div className="flex-1 min-w-[min(100%,300px)]">
 
-          {/* Ghost session number — echoes cc-num from AnimatedTextCard */}
-          <span
-            aria-hidden="true"
-            className="block leading-none select-none"
-            style={{
-              ...bebasNeue,
-              fontSize:        "clamp(5rem,9vw,8rem)",
-              color:           "transparent",
-              WebkitTextStroke: "1px rgba(255,255,255,.05)",
-              letterSpacing:   "-0.01em",
-              marginBottom:    "-1.2rem",
-            }}
-          >
-            05
-          </span>
-
-          {/* Eyebrow tag — mirrors cc-label border pill */}
-          <div
-            className="inline-flex items-center gap-2 px-3.5 py-[7px] mb-5"
-            style={{
-              background: "rgba(255,98,48,.07)",
-              border:     "1px solid rgba(255,98,48,.25)",
-            }}
-          >
-            <span
-              className="w-1.5 h-1.5 rounded-full animate-pulse"
-              style={{ background: C.orange }}
-            />
-            <span
-              style={{
-                ...barlowCond,
-                fontWeight:    400,
-                fontSize:      "9px",
-                letterSpacing: ".42em",
-                textTransform: "uppercase",
-                color:         C.orange,
-              }}
-            >
-              <EditableText contentId="summer-camp.eyebrow" textColor={C.orange}>
-                Now Enrolling · Summer 2025
-              </EditableText>
-            </span>
-          </div>
-
-          {/* Title — ghost outline top line + gradient fill bottom, same as hero */}
-          <div className="mb-5">
-            <span
-              className="block leading-[.88]"
-              style={{
-                ...bebasNeue,
-                fontSize:        "clamp(42px,7vw,76px)",
-                letterSpacing:   ".025em",
-                color:           "transparent",
-                WebkitTextStroke: "1px rgba(255,255,255,.32)",
-              }}
-            >
-              <EditableText contentId="summer-camp.title-line1" textColor="rgba(255,255,255,.32)">
-                NIMO LABS
-              </EditableText>
-            </span>
-            <div
-              style={{
-                ...bebasNeue,
-                fontSize:             "clamp(42px,7vw,76px)",
-                letterSpacing:        ".025em",
-                filter:               "drop-shadow(0 0 28px rgba(255,98,48,.28))",
-              }}
-            >
-              <EditableText 
-                contentId="summer-camp.title-line2" 
-                textColor={C.orange}
-                className="block leading-[.88]"
-                hasGradient={true}
-              >
-                SUMMER CAMP
-              </EditableText>
-            </div>
-
-            {/* Cyan sub-label — mirrors cc-sub from AnimatedTextCard */}
-            <span
-              className="block mt-2"
-              style={{
-                ...barlowCond,
-                fontWeight:    400,
-                fontSize:      "clamp(13px,1.7vw,17px)",
-                letterSpacing: ".2em",
-                textTransform: "uppercase",
-                color:         C.cyan,
-              }}
-            >
-              <EditableText contentId="summer-camp.subtitle" textColor={C.cyan}>
-                Robotics &amp; Innovation
-              </EditableText>
-            </span>
-          </div>
-
-          {/* Gradient rule — identical to card-rule in AnimatedTextCard */}
-          <div
-            className="w-14 mb-6"
-            style={{
-              height:     "1.5px",
-              background: `linear-gradient(to right,${C.orange},${C.pink},transparent)`,
-            }}
-          />
+          <ProgramHeading contentKey="summer-camp" badgeKey="eyebrow"
+            badge={'Now enrolling \u00b7 Summer ' + campStart.getFullYear()}
+            first="Nimo Labs" second="Summer Camp" subtitle="Robotics &amp; Innovation" />
 
           {/* Body copy — Barlow light, white/45, matches cc-body */}
           <p
@@ -691,7 +594,7 @@ export default function SummerCampBanner() {
                     }}
                   >
                     <EditableText contentId={`summer-camp.info${idx}.value`} textColor="rgba(255,255,255,.78)">
-                      {row.value}
+                      {row.label === 'Date' ? campStart.toLocaleDateString('en-IN', {day:'numeric',month:'long',year:'numeric'}) : row.value}
                     </EditableText>
                   </div>
                 </div>
@@ -773,3 +676,5 @@ export default function SummerCampBanner() {
     </div>
   );
 }
+
+
