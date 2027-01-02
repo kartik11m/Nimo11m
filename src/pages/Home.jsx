@@ -1,3 +1,4 @@
+import '../styles/home-motion.css'
 import Navbar             from '../components/Navbar'
 import HeroSection         from '../components/HeroSection'
 import SummerCampBanner    from '../components/SummerCampBanner'
@@ -7,7 +8,6 @@ import TrainingPreview     from '../components/TrainingPreview'
 import EventHighlights     from '../components/EventHighlights'
 // import ScrollVideoSection from '../components/ScrollVideoSection'
 import ScrollVideoSection1 from '../components/ScrollVideoSection1'
-import ScrollRobotGuide    from '../components/ScrollRobotGuide'
 import Footer from '../components/Footer'
 import Testimonial from '../components/Testimonials'
 import StudentAchievements from '../components/StudentAchievements'
@@ -17,10 +17,24 @@ import BlogPreview from '../components/BlogPreview'
 import FAQSection from '../components/FAQSection'
 import PartnersStrip from '../components/PartnersStrip'
 import CookieBanner from '../components/CookieBanner'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
+const ScrollRobotGuide = lazy(() => import('../components/ScrollRobotGuide'))
 import { useOwnerAuth } from '../context/OwnerAuthContext'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+
+function DesktopGuide() {
+  const [visible, setVisible] = useState(() => window.matchMedia('(min-width: 768px)').matches)
+  useEffect(() => {
+    const screen = window.matchMedia('(min-width: 768px)')
+    const sync = () => setVisible(screen.matches)
+    screen.addEventListener('change', sync)
+    sync()
+    return () => screen.removeEventListener('change', sync)
+  }, [])
+  return visible ? <Suspense fallback={null}><ScrollRobotGuide /></Suspense> : null
+}
 
 export default function Home() {
   const { isOwner, updateContent } = useOwnerAuth()
@@ -39,19 +53,24 @@ export default function Home() {
         }
       } catch (error) {
         console.error('Error fetching summer camp visibility:', error)
+      } finally {
+        // Wait one paint after the DOM updates, then recalc every
+        // ScrollTrigger below this point so pinned sections line up
+        // with the real page height instead of the stale pre-fetch one.
+        requestAnimationFrame(() => ScrollTrigger.refresh())
       }
     }
     fetchSummerCampVisibility()
   }, [])
   return (
     <main className="bg-bg text-white overflow-x-hidden">
-      <ScrollRobotGuide />
+      <DesktopGuide />
 
       <section id="home-hero">
         <HeroSection />
       </section>
 
-      <section id="home-services">
+      <section className="home-chapter" id="home-services">
         <ServiceHighlights />
       </section>
 
@@ -87,11 +106,11 @@ export default function Home() {
         <ScrollVideoSection1 />
       </section>
 
-      <section id="home-training">
+      <section className="home-chapter" id="home-training">
         <TrainingPreview />
       </section>
 
-      <section id="home-events">
+      <section className="home-chapter" id="home-events">
         <EventHighlights />
       </section>
 
@@ -105,23 +124,23 @@ export default function Home() {
         <PartnersStrip/>
       </section>
 
-      <section id="home-lab-setup">
+      <section className="home-chapter" id="home-lab-setup">
         <LabSetupPreview/>
       </section>
 
-      <section id="home-testimonials">
+      <section className="home-chapter" id="home-testimonials">
         <Testimonial/>
       </section>
 
-      <section id="home-blog">
+      <section className="home-chapter" id="home-blog">
         <BlogPreview/>
       </section>
 
-      <section id="home-contact">
+      <section className="home-chapter" id="home-contact">
         <ContactSection/>
       </section>
 
-      <section id="home-faq">
+      <section className="home-chapter" id="home-faq">
         <FAQSection/>
       </section>
 
