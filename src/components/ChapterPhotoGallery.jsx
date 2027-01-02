@@ -1,5 +1,5 @@
+import EditableText from './EditableText'
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
 
 const bebasNeue = { fontFamily: "'Bebas Neue', sans-serif" }
@@ -44,7 +44,6 @@ function MosaicCell({ photo, layout, chapterColor, chapterRgb, index, total, onC
       <img
         src={photo.src}
         alt={photo.caption}
-        onLoad={() => ScrollTrigger.refresh()}
         className="w-full h-full object-cover"
         style={{
           transform:  hov ? 'scale(1.06)' : 'scale(1)',
@@ -189,7 +188,7 @@ function Lightbox({ photos, startIndex, chapterColor, chapterRgb, chapter, chapt
   const handleEditSave = async () => {
     if (!editCaption || !editTag) return
     const photoId = photo._id || photo.photoId || photo.id
-    await onEdit(photoId, editCaption, editTag)
+    if (!await onEdit(photoId, editCaption, editTag)) return
     setEditMode(false)
   }
 
@@ -199,23 +198,9 @@ function Lightbox({ photos, startIndex, chapterColor, chapterRgb, chapter, chapt
     reader.onload = async (e) => {
       try {
         const photoId = photo._id || photo.photoId || photo.id
-        const res = await fetch(`/api/photos/${photoId}`, {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            src: e.target.result,
-            caption: editCaption,
-            tag: editTag,
-          }),
-        })
-        const data = await res.json()
-        if (data.success) {
+        if (await onEdit(photoId, editCaption, editTag, e.target.result)) {
           setChangePhotoFile(null)
-          // Trigger a manual refresh
-          setTimeout(() => window.location.reload(), 500)
+          setEditMode(false)
         }
       } catch (error) {
         console.error('Error changing photo:', error)
@@ -229,7 +214,7 @@ function Lightbox({ photos, startIndex, chapterColor, chapterRgb, chapter, chapt
     if (!newCaption || !newTag || !newFile) return
     const reader = new FileReader()
     reader.onload = async (e) => {
-      await onAdd(newCaption, newTag, e.target.result)
+      if (!await onAdd(newCaption, newTag, e.target.result)) return
       setNewCaption('')
       setNewTag('')
       setNewFile(null)
@@ -629,6 +614,9 @@ export default function ChapterPhotoGallery({
   chapterColor  = '#FF6B35',
   chapterRgb    = '255,107,53',
 }) {
+  const field = (name, value) => chapterKey ? (
+    <EditableText contentId={`robots.${chapterKey}.photos.${name}`} textColor="inherit" accent={chapterColor}>{value}</EditableText>
+  ) : value
   const { token } = useOwnerAuth()
   const [lightboxIndex, setLightboxIndex] = useState(null)
   const [displayPhotos, setDisplayPhotos] = useState(photos)
@@ -645,7 +633,7 @@ export default function ChapterPhotoGallery({
         const res = await fetch(`/api/photos/chapter/${chapterKey}`)
         const data = await res.json()
         if (data.success) {
-          setDisplayPhotos(data.photos)
+          setDisplayPhotos(data.photos?.length ? data.photos : photos)
         }
       } catch (error) {
         console.error('Error fetching photos:', error)
@@ -670,7 +658,7 @@ export default function ChapterPhotoGallery({
     setRefreshKey(k => k + 1)
   }
 
-  const handleEditPhoto = async (photoId, caption, tag) => {
+  const handleEditPhoto = async (photoId, caption, tag, src) => {
     try {
       const res = await fetch(`/api/photos/${photoId}`, {
         method: 'PUT',
@@ -678,7 +666,7 @@ export default function ChapterPhotoGallery({
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
-        body: JSON.stringify({ caption, tag }),
+        body: JSON.stringify({ caption, tag, src }),
       })
 
       if (!res.ok) {
@@ -688,6 +676,7 @@ export default function ChapterPhotoGallery({
       const data = await res.json()
       if (data.success) {
         handlePhotosUpdate()
+        return true
       }
     } catch (error) {
       console.error('Error editing photo:', error)
@@ -710,6 +699,7 @@ export default function ChapterPhotoGallery({
       const data = await res.json()
       if (data.success) {
         handlePhotosUpdate()
+        return true
       }
     } catch (error) {
       console.error('Error deleting photo:', error)
@@ -744,6 +734,7 @@ export default function ChapterPhotoGallery({
       const data = await res.json()
       if (data.success) {
         handlePhotosUpdate()
+        return true
       }
     } catch (error) {
       console.error('Error adding photo:', error)
@@ -808,15 +799,15 @@ export default function ChapterPhotoGallery({
                   fontSize: 'clamp(36px,5.5vw,64px)',
                   WebkitTextStroke: '1px rgba(240,234,214,.35)',
                   color: 'transparent',
-                }}>{sectionTitle[0]}</span>
+                }}>{field('title-line1', sectionTitle[0])}</span>
                 <span className="block leading-[.9] tracking-[-0.01em]" style={{
                   ...bebasNeue,
                   fontSize: 'clamp(36px,5.5vw,64px)',
                   color: chapterColor,
                   textShadow: `0 0 40px rgba(${chapterRgb},.35)`,
-                }}>{sectionTitle[1]}</span>
+                }}>{field('title-line2', sectionTitle[1])}</span>
                 <span className="block mt-1.5 font-bold tracking-[.18em] uppercase text-[#00F5FF]"
-                  style={{ ...syne, fontSize: 'clamp(9px,1.2vw,13px)' }}>{sectionSub}</span>
+                  style={{ ...syne, fontSize: 'clamp(9px,1.2vw,13px)' }}>{field('subtitle', sectionSub)}</span>
               </div>
 
               {/* Rule */}
@@ -828,13 +819,13 @@ export default function ChapterPhotoGallery({
             <div className="text-right">
               <div className="leading-none mb-1"
                 style={{ ...bebasNeue, fontSize: '2.4rem', color: chapterColor }}>
-                {String(photos.length).padStart(2, '0')}
+                {String(displayPhotos.length).padStart(2, '0')}
               </div>
               <div className="text-[8px] font-bold tracking-[.35em] uppercase text-[#F0EAD6]/[.28]" style={syne}>
                 Photographs
               </div>
               <div className="text-[11px] font-light text-[#F0EAD6]/25 mt-2 tracking-[.03em]" style={dmSans}>
-                Click any photo to open gallery
+                {field('hint', 'Click any photo to open gallery')}
               </div>
             </div>
           </div>
@@ -849,13 +840,13 @@ export default function ChapterPhotoGallery({
           >
             {withLayout.map((photo, i) => (
               <MosaicCell
-                key={photo.id}
+                key={photo._id || photo.photoId || photo.id}
                 photo={photo}
                 layout={photo.layout}
                 chapterColor={chapterColor}
                 chapterRgb={chapterRgb}
                 index={i}
-                total={photos.length}
+                total={displayPhotos.length}
                 onClick={setLightboxIndex}
               />
             ))}
