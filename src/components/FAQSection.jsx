@@ -1,3 +1,4 @@
+import ProgramHeading from './ProgramHeading'
 import { useState, useRef, useEffect } from 'react'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
 import { buildFaqCategoryKey, getFaqCategoryPalette, normalizeFaqContent } from '../utils/sectionContent'
@@ -328,34 +329,8 @@ export default function FAQSection() {
       <div className="relative z-[2] max-w-[1100px] mx-auto px-12">
 
         {/* ── Header ── */}
-        <div className="flex items-end justify-between gap-10 flex-wrap mb-12">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-              <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-                Got Questions?
-              </span>
-            </div>
-            <div>
-              <span className="block leading-[.9] tracking-[-0.01em]" style={{
-                ...bebasNeue,
-                fontSize: 'clamp(38px,6vw,68px)',
-                WebkitTextStroke: '1px rgba(240,234,214,.35)',
-                color: 'transparent',
-              }}>FREQUENTLY</span>
-              <span
-                className="block leading-[.9] tracking-[-0.01em] transition-all duration-700"
-                style={{
-                  ...bebasNeue,
-                  fontSize: 'clamp(38px,6vw,68px)',
-                  color: activeCat.color,
-                  textShadow: `0 0 40px rgba(${activeCat.rgb},.38)`,
-                }}
-              >ASKED</span>
-            </div>
-            <div className="w-14 h-px mt-5"
-              style={{ background: `linear-gradient(90deg,${activeCat.color},transparent)`, transition: 'background .7s ease' }} />
-          </div>
+        <div className="home-heading flex items-end justify-between gap-10 flex-wrap mb-12">
+          <ProgramHeading contentKey="home.faq" tone="purple" badge="Got Questions?" first="Frequently" second="Asked" />
 
           {/* Contact nudge */}
           <div className="relative bg-white/[.025] border border-white/[.07] p-6 flex-shrink-0 max-w-[280px]">
