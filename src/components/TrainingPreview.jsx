@@ -1,3 +1,4 @@
+import { TrainingHeading } from './ProgramHeading'
 import { useState, useRef, useCallback, useEffect, Fragment } from "react";
 import { Link } from "react-router-dom";
 
@@ -301,7 +302,7 @@ export default function TrainingPreview() {
   }, []);
 
   return (
-    <section className="relative overflow-hidden px-12 py-[80px] bg-[#050508] border-y border-white/[.055]">
+    <section className="relative overflow-hidden px-6 md:px-12 py-[80px] bg-[#050508] border-y border-white/[.055]">
 
       {/* ── Atmosphere ── */}
       <div className="absolute -top-[100px] -left-[60px] w-[500px] h-[380px] rounded-full pointer-events-none"
@@ -323,42 +324,8 @@ export default function TrainingPreview() {
       <div className="relative z-[2] max-w-[1100px] mx-auto">
 
         {/* ── Section Header ── */}
-        <div className="flex items-end justify-between gap-8 flex-wrap mb-12">
-          <div>
-            {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-[22px]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-              <span className="text-[9px] font-bold tracking-[.4em] uppercase text-[#FF6B35]" style={syne}>
-                Skill Development
-              </span>
-            </div>
-
-            {/* Title */}
-            <div>
-              <span className="block leading-[.9] tracking-[-0.01em]"
-                style={{
-                  ...bebasNeue, fontSize: "clamp(38px,6vw,64px)",
-                  WebkitTextStroke: "1px rgba(240,234,214,.4)", color: "transparent",
-                }}>
-                TRAINING
-              </span>
-              <span className="block leading-[.9] tracking-[-0.01em] text-[#FF6B35]"
-                style={{
-                  ...bebasNeue, fontSize: "clamp(38px,6vw,64px)",
-                  textShadow: "0 0 40px rgba(255,107,53,.35)",
-                }}>
-                PROGRAMS
-              </span>
-              <span className="block mt-1.5 font-bold tracking-[.18em] uppercase text-[#00F5FF]"
-                style={{ ...syne, fontSize: "clamp(10px,1.4vw,14px)" }}>
-                Embedded · IoT · Robotics · AI
-              </span>
-            </div>
-
-            {/* Rule */}
-            <div className="w-14 h-px mt-5"
-              style={{ background: "linear-gradient(90deg,#FF6B35,transparent)" }} />
-          </div>
+        <div className="home-heading flex items-end justify-between gap-8 flex-wrap mb-12">
+          <TrainingHeading />
 
           {/* Stats + CTA */}
           <div className="flex flex-col items-end gap-5">
