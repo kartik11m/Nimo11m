@@ -1,3 +1,5 @@
+import ProgramHeading from '../components/ProgramHeading'
+import { Link } from 'react-router-dom'
 import { useEffect, useState, useRef, useMemo } from 'react'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
 import AddEventButton from '../components/AddEventButton'
@@ -46,101 +48,33 @@ const STATUS_STYLES = {
 
 const FILTERS = ['All', 'Workshop', 'Summer Camp', 'School Visit', 'Competition']
 
-const EVENTS = [
-  {
-    id: 'e1', type: 'Workshop', featured: true, status: 'Open',
-    title: 'Arduino for Absolute Beginners',
-    sub: 'Build your first circuit and program your first robot in one day.',
-    desc: "Dive straight into electronics and microcontrollers. You'll wire components, read sensors, and write real C++ code — then take your project home.",
-    day: '18', month: 'MAY', year: '2025', monthFull: 'May 2025',
-    time: '10:00 AM – 4:00 PM', duration: '6 Hours',
-    venue: 'Nimo Labs HQ, Bhopal',
-    seats: 20, filled: 13,
-    target: new Date('2025-05-18T10:00:00'),
-    tags: ['Beginner Friendly', 'Take-Home Kit', 'Certificate'],
-    price: '₹999',
-    num: '01',
-  },
-  {
-    id: 'e2', type: 'Summer Camp', featured: false, status: 'Filling Fast',
-    title: 'Robotics Summer Camp 2025',
-    sub: '5 immersive days — build 3 robots, code, compete.',
-    desc: 'The flagship summer experience. Students build a line follower, obstacle avoider, and freestyle robot, then compete in a final showcase.',
-    day: '02', month: 'JUN', year: '2025', monthFull: 'June 2025',
-    time: '9:00 AM – 5:00 PM', duration: '5 Days',
-    venue: 'Nimo Labs HQ, Bhopal',
-    seats: 40, filled: 28,
-    target: new Date('2025-06-02T09:00:00'),
-    tags: ['Ages 10–18', '3 Robots', 'Certificate'],
-    price: '₹3,499',
-    num: '02',
-  },
-  {
-    id: 'e3', type: 'Workshop', featured: false, status: 'Open',
-    title: 'ESP32 & IoT Masterclass',
-    sub: 'Build connected devices and deploy to the cloud.',
-    desc: 'For students who know Arduino basics. Covers Wi-Fi, MQTT, cloud dashboards, and real sensor deployments on ESP32.',
-    day: '22', month: 'JUN', year: '2025', monthFull: 'June 2025',
-    time: '10:00 AM – 5:00 PM', duration: '7 Hours',
-    venue: 'Nimo Labs HQ, Bhopal',
-    seats: 15, filled: 5,
-    target: new Date('2025-06-22T10:00:00'),
-    tags: ['Intermediate', 'Cloud Dashboards', 'Take-Home'],
-    price: '₹1,299',
-    num: '03',
-  },
-  {
-    id: 'e4', type: 'School Visit', featured: false, status: 'Booking Open',
-    title: 'Robotics Demo at Your Campus',
-    sub: 'We bring live robots to your school or college.',
-    desc: 'A 2–3 hour immersive demo session — live robots, coding intro, and a hands-on challenge for the class. Flexible scheduling, any day.',
-    day: 'ANY', month: 'DATE', year: '2025', monthFull: 'Flexible',
-    time: 'Flexible', duration: '2–3 Hours',
-    venue: 'Your School / College',
-    seats: 999, filled: 0,
-    target: null,
-    tags: ['All Ages', 'Free Consultation', 'Custom Schedule'],
-    price: 'Contact Us',
-    num: '04',
-  },
-  {
-    id: 'e5', type: 'Competition', featured: false, status: 'Coming Soon',
-    title: 'NimoBot Challenge 2025',
-    sub: 'Inter-school robot battle — speed, accuracy, creativity.',
-    desc: 'Three categories: Line Follower Speed Run, Obstacle Course, and Freestyle Build. Open to all school and college teams. Cash prizes for top 3.',
-    day: '15', month: 'AUG', year: '2025', monthFull: 'August 2025',
-    time: '9:00 AM – 6:00 PM', duration: 'Full Day',
-    venue: 'TBA — Bhopal City',
-    seats: 60, filled: 0,
-    target: new Date('2025-08-15T09:00:00'),
-    tags: ['Teams of 3', 'Cash Prizes', 'All Schools'],
-    price: '₹499 / team',
-    num: '05',
-  },
-  {
-    id: 'e6', type: 'Workshop', featured: false, status: 'Open',
-    title: '3D Design & Printing Bootcamp',
-    sub: 'Design your own robot part — then print it.',
-    desc: 'Learn Fusion 360 basics, design a custom robot enclosure or chassis part, and take the physical 3D print home at the end of the session.',
-    day: '12', month: 'JUL', year: '2025', monthFull: 'July 2025',
-    time: '10:00 AM – 3:00 PM', duration: '5 Hours',
-    venue: 'Nimo Labs HQ, Bhopal',
-    seats: 12, filled: 3,
-    target: new Date('2025-07-12T10:00:00'),
-    tags: ['Intermediate', 'Physical Takeaway', 'Software Included'],
-    price: '₹1,499',
-    num: '06',
-  },
-]
 
-const PAST = [
-  { title: 'Arduino Day 2024',        type: 'Workshop',     date: 'Mar 2024', attendees: 45,  highlight: 'Sold out in 48 hours' },
-  { title: 'Robotics Summer Camp',    type: 'Summer Camp',  date: 'Jun 2024', attendees: 38,  highlight: '38 students, 6 robots built' },
-  { title: 'Circuit Tour — 8 Schools',type: 'School Visit', date: 'Aug 2024', attendees: 320, highlight: '320 students across 8 schools' },
-  { title: 'NimoBot Challenge 2024',  type: 'Competition',  date: 'Sep 2024', attendees: 120, highlight: '18 teams, 3 categories' },
-  { title: 'Sensors & Actuators WS',  type: 'Workshop',     date: 'Nov 2024', attendees: 28,  highlight: 'Fully hands-on, 0% lecture' },
-  { title: 'Python for Makers',       type: 'Workshop',     date: 'Dec 2024', attendees: 22,  highlight: 'Pi-powered automation demos' },
-]
+function expired(event) {
+  const date = event.target || [event.day,event.month,event.year,'23:59:59 GMT+0530'].join(' ')
+  return Date.parse(date) < Date.now()
+}
+
+function EventActions({event}) {
+  const details=useRef(null)
+  const full=event.seats>0 && event.seats<900 && event.filled>=event.seats
+  const enquire=full || event.status==='Coming Soon' || expired(event)
+  const label=enquire?'Enquire':'Request a seat'
+  const request=<Link to="/contact" state={{eventTitle:event.title,eventDate:[event.day,event.month,event.year].join(' '),enquire}}
+    className="inline-block bg-[#ff6735] text-black font-semibold text-sm px-3 py-3 hover:bg-white">{label}</Link>
+  return <>
+    {request}
+    <button type="button" onClick={()=>details.current.showModal()} className="border border-white/30 px-3 py-3 text-sm text-white hover:border-cyan">Details</button>
+    <dialog ref={details} className="m-auto bg-[#07121c] border border-cyan/40 text-white p-6 w-[min(92vw,520px)] backdrop:bg-black/80">
+      <button className="float-right text-cyan p-1" onClick={()=>details.current.close()}>Close ×</button>
+      <p className="text-cyan">{event.type}</p>
+      <h3 className="mt-4 text-2xl font-bold">{event.title}</h3>
+      <p className="my-4 text-white/80">{event.desc || event.sub}</p>
+      <p>{[event.day,event.month,event.year,event.time].filter(Boolean).join(' ')}</p>
+      <p className="mb-5">{[event.venue,event.duration,event.price,full?'Full':event.status].filter(Boolean).join(' · ')}</p>
+      {request}
+    </dialog>
+  </>
+}
 
 const PAGE_CSS = `
   .events-scrollbar {
@@ -151,7 +85,7 @@ const PAGE_CSS = `
   .events-scrollbar::-webkit-scrollbar-track { background: transparent; }
   .events-scrollbar::-webkit-scrollbar-thumb { background: transparent; }
 
-  .filter-btn { transition: all .25s ease; }
+
 
   .event-card-appear {
     animation: card-appear .4s cubic-bezier(.4,0,.2,1) both;
@@ -384,7 +318,7 @@ function FeaturedEvent({ event, onEventUpdated, onEventDeleted, isOwner }) {
 
             {/* Tags */}
             <div className="flex flex-wrap gap-1.5 mb-6">
-              {event.tags.map((t) => (
+              {(event.tags || []).map((t) => (
                 <span key={t} className="font-condensed font-normal text-[8px] tracking-[.22em] uppercase px-2.5 py-1 border border-white/[.09] text-white/38 bg-white/[.03]">
                   {t}
                 </span>
@@ -404,7 +338,7 @@ function FeaturedEvent({ event, onEventUpdated, onEventDeleted, isOwner }) {
                   </span>
                 </div>
                 <span className="font-condensed font-normal text-[10px] tracking-[.04em]" style={{ color: ts.accent }}>
-                  {event.seats - event.filled} / {event.seats} left
+                  {Math.max(0,event.seats-event.filled)} / {event.seats} left
                 </span>
               </div>
               <div className="h-[2px] bg-white/[.07] overflow-hidden rounded-full">
@@ -414,13 +348,8 @@ function FeaturedEvent({ event, onEventUpdated, onEventDeleted, isOwner }) {
             </div>
 
             {/* CTAs */}
-            <div className="flex gap-3">
-              <button className="font-condensed font-normal text-[9px] tracking-[.4em] uppercase text-white bg-brand-orange border-none px-7 py-3.5 cursor-pointer shadow-[0_0_22px_rgba(255,98,48,.28)] hover:bg-[#ff7a4a] hover:shadow-[0_0_40px_rgba(255,98,48,.55)] hover:-translate-y-px transition-all duration-300">
-                Register Now →
-              </button>
-              <button className="font-condensed font-normal text-[9px] tracking-[.4em] uppercase text-white/40 bg-white/[.03] border border-white/[.1] px-7 py-3.5 cursor-pointer hover:border-brand-cyan hover:text-brand-cyan hover:bg-brand-cyan/[.04] transition-all duration-300">
-                Learn More
-              </button>
+            <div className="flex flex-wrap gap-3">
+              <EventActions event={event}/>
             </div>
           </div>
         </div>
@@ -436,7 +365,7 @@ function EventCard({ event, index, onEventUpdated, onEventDeleted, isOwner }) {
 
   return (
     <div
-      className="group event-card-appear relative flex bg-white/[.025] border border-white/[.07] hover:-translate-y-0.5 transition-all duration-300"
+      className="group event-card-appear relative flex flex-wrap sm:flex-nowrap bg-white/[.025] border border-white/[.07] hover:-translate-y-0.5 transition-all duration-300"
       style={{ animationDelay: `${index * 60}ms` }}
     >
       {/* Corner brackets */}
@@ -487,7 +416,7 @@ function EventCard({ event, index, onEventUpdated, onEventDeleted, isOwner }) {
         </div>
 
         {/* Title */}
-        <h3 className="font-display text-white leading-[.9] truncate"
+        <h3 className="font-display text-white leading-[1.15] break-words"
           style={{ fontSize: 'clamp(1.1rem,2vw,1.45rem)', letterSpacing: '.02em' }}>
           {event.title}
         </h3>
@@ -512,7 +441,7 @@ function EventCard({ event, index, onEventUpdated, onEventDeleted, isOwner }) {
           <div>
             <div className="flex justify-between mb-1">
               <span className="font-condensed font-normal text-[7px] tracking-[.32em] uppercase text-white/22">Seats</span>
-              <span className="font-condensed font-normal text-[8px] text-brand-orange">{event.seats - event.filled} left</span>
+              <span className="font-condensed font-normal text-[8px] text-brand-orange">{Math.max(0,event.seats-event.filled)} left</span>
             </div>
             <div className="h-px bg-white/[.06] overflow-hidden">
               <div className="h-full" style={{ width: `${pct}%`, background: `linear-gradient(90deg,${ts.accent},#E0357A)` }} />
@@ -522,21 +451,11 @@ function EventCard({ event, index, onEventUpdated, onEventDeleted, isOwner }) {
       </div>
 
       {/* CTA column */}
-      <div className="shrink-0 flex flex-col items-center justify-center gap-2 p-4 pl-0">
+      <div className="w-full sm:w-auto shrink-0 flex flex-wrap sm:flex-col items-center justify-center gap-2 p-4">
         <span className="font-condensed text-[9px] tracking-[.1em] font-medium" style={{ color: ts.accent }}>
           {event.price}
         </span>
-        <button
-          className="font-condensed font-normal text-[8px] tracking-[.32em] uppercase text-white border-none px-4 py-2.5 cursor-pointer transition-all duration-300 whitespace-nowrap"
-          style={{ backgroundColor: ts.accent, boxShadow: `0 0 14px ${ts.accent}40` }}
-        >
-          Register →
-        </button>
-        <button className="font-condensed font-normal text-[8px] tracking-[.32em] uppercase text-white/28 bg-transparent border border-white/[.08] px-4 py-2.5 cursor-pointer transition-all duration-300 whitespace-nowrap"
-          style={{ borderColor: `${ts.accent}30` }}
-        >
-          Details
-        </button>
+        <EventActions event={event}/>
       </div>
     </div>
   )
@@ -656,8 +575,9 @@ export default function EventsPage() {
     setFilterKey((k) => k + 1)
   }
 
-  const featured = upcomingEvents.find((e) => e.featured)
-  const others = upcomingEvents.filter((e) => !e.featured && (activeFilter === 'All' || e.type === activeFilter))
+  const matching = upcomingEvents.filter(e=>(isOwner || !expired(e)) && (activeFilter==='All' || e.type===activeFilter))
+  const featured = matching.find(e=>e.featured)
+  const others = matching.filter(e=>e!==featured)
 
   return (
     <div className="relative min-h-screen bg-brand-bg overflow-x-hidden">
@@ -665,7 +585,7 @@ export default function EventsPage() {
       {/* ═══════════════════════════════════════
           PAGE HERO
       ═══════════════════════════════════════ */}
-      <section className="relative overflow-hidden pt-16 pb-16" style={{ borderBottom: '1px solid rgba(255,255,255,.055)' }}>
+      <section className="program-intro relative overflow-hidden" style={{ borderBottom: '1px solid rgba(255,255,255,.055)' }}>
         <Atmosphere />
 
         {/* Decorative calendar grid (background) */}
@@ -684,51 +604,24 @@ export default function EventsPage() {
           </div>
         </div>
 
-        <div className="relative z-[2] max-w-[1200px] mx-auto px-8">
-          {/* Ghost number */}
-          <div aria-hidden="true" className="font-display leading-none select-none -mb-4 pointer-events-none"
-            style={{ fontSize: 'clamp(5rem,10vw,9rem)', color: 'transparent', WebkitTextStroke: '1px rgba(255,255,255,.04)', letterSpacing: '-.01em' }}>
-            05
-          </div>
-
-          {/* Eyebrow */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-[7px] mb-6 bg-brand-orange/[.07] border border-brand-orange/25">
-            <span className="w-1.5 h-1.5 rounded-full bg-brand-orange animate-pulse" />
-            <span className="font-condensed font-normal text-[9px] tracking-[.42em] uppercase text-brand-orange">
-              <EditableText contentId="events.hero.badge">Events &amp; Workshops</EditableText>
-            </span>
-          </div>
-
-          {/* Title */}
-          <div className="mb-6">
-            <span className="block font-display leading-[.88]"
-              style={{ fontSize: 'clamp(3rem,8vw,7rem)', letterSpacing: '.025em', color: 'transparent', WebkitTextStroke: '1px rgba(255,255,255,.28)' }}>
-              <EditableText contentId="events.hero.title-line1">WHAT'S</EditableText>
-            </span>
-            <span className="block font-display leading-[.88] text-grad-accent"
-              style={{ fontSize: 'clamp(3rem,8vw,7rem)', letterSpacing: '.025em', filter: 'drop-shadow(0 0 28px rgba(255,98,48,.24))' }}>
-              <EditableText contentId="events.hero.title-line2">HAPPENING</EditableText>
-            </span>
-            <span className="block font-condensed font-normal text-brand-cyan tracking-[.2em] uppercase mt-2"
-              style={{ fontSize: 'clamp(11px,1.5vw,15px)' }}>
-              <EditableText contentId="events.hero.subtitle">Workshops · Summer Camps · School Visits · Competitions</EditableText>
-            </span>
-          </div>
+        <div className="relative z-[2] max-w-[1200px] mx-auto px-6 md:px-12">
+          <ProgramHeading as="h1" contentKey="events.hero" badge="Events &amp; Workshops"
+            first="What's" second="Happening" subtitle="Workshops / Summer Camps / School Visits / Competitions" />
 
           {/* Stats strip */}
-          <div className="flex flex-wrap gap-0 border border-white/[.06] w-fit mb-8">
+          <div className="grid grid-cols-3 border border-white/10 max-w-xl bg-white/[.02]">
             {[
               { num: '12+', label: 'Events This Year' },
               { num: '20+', label: 'Schools Visited'  },
               { num: '800+', label: 'Students Reached' },
             ].map((s, i) => (
               <div key={s.label}
-                className={`px-7 py-4 text-center ${i > 0 ? 'border-l border-white/[.06]' : ''}`}>
+                className={`px-1 sm:px-4 py-4 text-center ${i > 0 ? 'border-l border-white/[.06]' : ''}`}>
                 <div className="font-display leading-none mb-0.5"
                   style={{ fontSize: '1.8rem', letterSpacing: '.03em', background: 'linear-gradient(90deg,#FF6230,#E0357A)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
                   <EditableText contentId={`events.stats.${i}.num`}>{s.num}</EditableText>
                 </div>
-                <div className="font-condensed font-normal text-[8px] tracking-[.35em] uppercase text-white/28"><EditableText contentId={`events.stats.${i}.label`}>{s.label}</EditableText></div>
+                <div className="font-condensed font-normal block mx-auto text-[10px] tracking-[.1em] uppercase text-white/70"><EditableText contentId={`events.stats.${i}.label`}>{s.label}</EditableText></div>
               </div>
             ))}
           </div>
@@ -738,7 +631,7 @@ export default function EventsPage() {
       {/* ═══════════════════════════════════════
           CONTENT
       ═══════════════════════════════════════ */}
-      <div className="relative max-w-[1200px] mx-auto px-8 py-12">
+      <div className="relative max-w-[1200px] mx-auto px-6 md:px-12 py-12">
         <Atmosphere />
         <div className="relative z-[2]">
 
@@ -783,14 +676,15 @@ export default function EventsPage() {
 
           {/* ── Filter tabs ── */}
           <div className="flex items-center gap-2 mb-6 flex-wrap">
-            <span className="font-condensed font-normal text-[8px] tracking-[.4em] uppercase text-white/25 mr-1">
+            <span className="font-condensed font-normal text-[10px] tracking-[.15em] uppercase text-white/65 mr-1">
               Filter:
             </span>
             {FILTERS.map((f) => (
               <button
                 key={f}
+                aria-pressed={activeFilter === f}
                 onClick={() => handleFilter(f)}
-                className={`filter-btn font-condensed font-normal text-[9px] tracking-[.32em] uppercase px-4 py-2 border cursor-pointer
+                className={`catalog-filter font-condensed font-normal text-[9px] tracking-[.32em] uppercase px-4 py-2 border cursor-pointer
                   ${activeFilter === f
                     ? 'bg-brand-orange text-white border-brand-orange shadow-[0_0_18px_rgba(255,98,48,.3)]'
                     : 'text-white/40 border-white/[.1] bg-white/[.02] hover:border-brand-orange/35 hover:text-white/70'
@@ -799,8 +693,8 @@ export default function EventsPage() {
                 {f}
               </button>
             ))}
-            <span className="font-condensed font-normal text-[8px] tracking-[.28em] uppercase text-white/20 ml-2">
-              {others.length} {activeFilter === 'All' ? 'upcoming' : activeFilter.toLowerCase()} events
+            <span className="font-condensed font-normal basis-full mt-2 text-[10px] tracking-[.15em] uppercase text-white/65">
+              {matching.length} {activeFilter === 'All' ? 'upcoming' : activeFilter.toLowerCase()} events
             </span>
           </div>
 
@@ -817,10 +711,10 @@ export default function EventsPage() {
                     isOwner={isOwner}
                   />
                 ))
-              : (
+              : featured ? null : (
                 <div className="flex items-center justify-center py-16 border border-white/[.06] bg-white/[.02]">
                   <p className="font-condensed font-normal text-[10px] tracking-[.42em] uppercase text-white/22">
-                    No {activeFilter} events currently scheduled
+                    {loading ? 'Loading events...' : 'No scheduled events in this category'}
                   </p>
                 </div>
               )
@@ -868,28 +762,18 @@ export default function EventsPage() {
             <div className="absolute bottom-0 right-0 w-5 h-5 border-b border-r border-brand-purple/45" />
 
             {/* Ghost school icon */}
-            <div aria-hidden="true" className="absolute right-8 top-1/2 -translate-y-1/2 font-display text-[6rem] leading-none select-none pointer-events-none opacity-[.04]"
-              style={{ color: 'transparent', WebkitTextStroke: '1px white', letterSpacing: '-.01em' }}>
-              🏫
-            </div>
-
             <div className="relative z-10">
-              <span className="font-display block leading-none mb-1.5 text-grad-accent"
-                style={{ fontSize: 'clamp(1.8rem,4vw,3rem)', letterSpacing: '.03em' }}>
-                <EditableText contentId="events.cta.title">Bring Us To Your Campus</EditableText>
-              </span>
+              <h2 className="program-heading__title uppercase mb-4">
+                <EditableText contentId="events.cta.title" textColor="#FF6B35">Bring Us To Your Campus</EditableText>
+              </h2>
               <span className="font-body text-[13.5px] text-white/38 tracking-[.02em]">
                 <EditableText contentId="events.cta.description">We run robotics workshops and live demos at schools and colleges across Bhopal.</EditableText>
               </span>
             </div>
 
             <div className="flex items-center gap-3 shrink-0 flex-wrap relative z-10">
-              <button className="font-condensed font-normal text-[9px] tracking-[.4em] uppercase text-white bg-brand-orange border-none px-7 py-3.5 cursor-pointer shadow-[0_0_22px_rgba(255,98,48,.28)] hover:bg-[#ff7a4a] hover:shadow-[0_0_40px_rgba(255,98,48,.55)] hover:-translate-y-px transition-all duration-300">
-                <EditableText contentId="events.cta.primary">Book a Session →</EditableText>
-              </button>
-              <button className="font-condensed font-normal text-[9px] tracking-[.4em] uppercase text-white/42 bg-white/[.03] border border-white/[.12] px-7 py-3.5 cursor-pointer hover:border-brand-cyan hover:text-brand-cyan hover:bg-brand-cyan/[.04] transition-all duration-300">
-                <EditableText contentId="events.cta.secondary">Download Brochure</EditableText>
-              </button>
+              <Link to="/book" className="font-condensed font-normal text-[9px] tracking-[.4em] uppercase text-white bg-brand-orange border-none px-7 py-3.5 cursor-pointer shadow-[0_0_22px_rgba(255,98,48,.28)] hover:bg-[#ff7a4a] hover:shadow-[0_0_40px_rgba(255,98,48,.55)] hover:-translate-y-px transition-all duration-300"><EditableText contentId="events.cta.primary">Book a Session →</EditableText></Link>
+              <Link to="/contact" className="border border-white/30 p-3 text-sm">Contact the team</Link>
             </div>
           </div>
 
