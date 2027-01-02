@@ -1,3 +1,4 @@
+import ProgramHeading, { TrainingHeading } from '../components/ProgramHeading'
 import { useState, useEffect, useRef, useCallback, Fragment } from "react";
 import { useOwnerAuth } from '../context/OwnerAuthContext';
 import AddCourseButton from '../components/AddCourseButton';
@@ -7,7 +8,7 @@ import EditableText from '../components/EditableText';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
 
 // ── Font helpers (only for values Tailwind can't handle) ──────────
-const bebasNeue = { fontFamily: "'Bebas Neue', sans-serif" };
+const bebasNeue = { fontFamily: "'Bebas Neue', Impact, 'Arial Narrow', sans-serif" };
 const syne      = { fontFamily: "'Syne', sans-serif" };
 const dmSans    = { fontFamily: "'DM Sans', sans-serif" };
 
@@ -53,7 +54,7 @@ function StatBox({ num, label, color, numId, labelId }) {
     <div className="relative px-5 py-4 min-w-[110px] bg-white/[.03] border border-white/[.07] backdrop-blur-lg overflow-hidden">
       <div className="absolute top-0 left-0 right-0 h-[1.5px]" style={{ background: color }} />
       <div className="leading-none" style={{ ...bebasNeue, fontSize: "2rem", color }}><EditableText contentId={numId}>{num}</EditableText></div>
-      <div className="text-[8px] font-bold tracking-[.32em] uppercase text-[#F0EAD6]/30 mt-1" style={syne}><EditableText contentId={labelId}>{label}</EditableText></div>
+      <div className="text-[10px] font-bold tracking-[.15em] uppercase text-[#F0EAD6]/70 mt-1" style={syne}><EditableText contentId={labelId}>{label}</EditableText></div>
     </div>
   );
 }
@@ -441,13 +442,13 @@ export default function TrainingPage() {
   return (
     <div className="min-h-screen bg-[#050508] text-[#F0EAD6]" style={dmSans}>
       {/* ══ PAGE HERO ════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden pt-[140px] pb-20 px-12 border-b border-white/[.055]">
+      <section className="program-intro relative overflow-hidden px-6 md:px-12 border-b border-white/[.055]">
 
         {/* Atmosphere */}
         <div className="absolute -top-[80px] -left-[60px] w-[500px] h-[400px] rounded-full pointer-events-none"
           style={{ background: "radial-gradient(ellipse,rgba(255,107,53,.11) 0%,transparent 70%)" }} />
         <div className="absolute -bottom-[80px] -right-[40px] w-[450px] h-[350px] rounded-full pointer-events-none"
-          style={{ background: "radial-gradient(ellipse,rgba(168,85,247,.1) 0%,transparent 70%)" }} />
+          style={{ background: "radial-gradient(ellipse,rgba(255,60,126,.08) 0%,transparent 70%)" }} />
         <div className="absolute inset-0 pointer-events-none" style={{
           backgroundImage: "linear-gradient(rgba(255,107,53,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,107,53,.022) 1px,transparent 1px)",
           backgroundSize:  "48px 48px",
@@ -460,39 +461,17 @@ export default function TrainingPage() {
 
           {/* Left — heading */}
           <div className="max-w-[600px]">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-[22px]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-              <span className="text-[9px] font-bold tracking-[.4em] uppercase text-[#FF6B35]" style={syne}>
-                <EditableText contentId="training.hero.badge">Skill Development</EditableText>
-              </span>
-            </div>
-
-            {/* Title */}
-            <h1 className="leading-[.88] tracking-[-0.01em] mb-5" style={{
-              ...bebasNeue,
-              fontSize:             "clamp(52px,9vw,96px)",
-              background:           "linear-gradient(160deg,#F0EAD6 0%,rgba(240,234,214,.35) 100%)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor:  "transparent",
-              backgroundClip:       "text",
-            }}>
-              <EditableText contentId="training.hero.title-line1">Training</EditableText><br />
-              <EditableText contentId="training.hero.title-line2">Programs</EditableText>
-            </h1>
-
-            {/* Rule */}
-            <div className="w-12 h-px my-5" style={{ background: "linear-gradient(90deg,#FF6B35,transparent)" }} />
+            <TrainingHeading page />
 
             {/* Sub */}
-            <p className="font-light leading-[1.8] text-[#F0EAD6]/50 tracking-[.02em] max-w-[480px]"
-              style={{ ...dmSans, fontSize: "clamp(13px,1.3vw,15px)" }}>
+            <p className="font-normal leading-[1.75] text-[#F0EAD6]/75 tracking-[.02em] max-w-[480px]"
+              style={{ ...dmSans, fontSize: "clamp(15px,1.3vw,17px)" }}>
               <EditableText contentId="training.hero.description">From absolute beginner to advanced engineer — structured courses in embedded systems, IoT, and AI with live projects and certifications.</EditableText>
             </p>
           </div>
 
           {/* Right — stats */}
-          <div className="flex flex-col gap-4 flex-shrink-0">
+          <div className="training-stats flex flex-col gap-4 flex-shrink-0">
             <div className="flex gap-4">
               {stats.slice(0, 2).map((s, index) => <StatBox key={s.label} {...s} numId={`training.stats.${index}.num`} labelId={`training.stats.${index}.label`} />)}
             </div>
@@ -536,15 +515,15 @@ export default function TrainingPage() {
       </div>
 
       {/* ══ FILTER TABS ══════════════════════════════════════════ */}
-      <div className="max-w-[1100px] mx-auto px-12 pt-10 pb-6">
+      <div className="max-w-[1100px] mx-auto px-6 md:px-12 pt-10 pb-6">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[8px] font-bold tracking-[.35em] uppercase text-[#F0EAD6]/[.28] mr-2" style={syne}>
+          <span className="text-[10px] font-bold tracking-[.15em] uppercase text-white/65 mr-2" style={syne}>
             Filter
           </span>
           {filterTabs.map((f) => (
             <button
-              key={f.cat}
-              className={`text-[9px] font-bold tracking-[.3em] uppercase px-[18px] py-2 border cursor-pointer transition-all duration-200 ${
+              key={f.cat} aria-pressed={filter === f.cat}
+              className={`catalog-filter text-[9px] font-bold tracking-[.3em] uppercase px-[18px] py-2 border cursor-pointer transition-all duration-200 ${
                 filter === f.cat
                   ? "bg-[#FF6B35]/[.08] border-[#FF6B35]/40 text-[#FF6B35]"
                   : "bg-transparent border-white/10 text-[#F0EAD6]/40 hover:border-white/20 hover:text-[#F0EAD6]/70"
@@ -560,7 +539,7 @@ export default function TrainingPage() {
 
       {/* ══ MANAGE YOUR COURSES (Owner Only) ═════════════════════ */}
       {isOwner && (
-        <div className="max-w-[1100px] mx-auto px-12 py-8 mb-6 relative overflow-hidden border border-[#A855F7]/[.22]" style={{ background: "rgba(168,85,247,.04)" }}>
+        <div className="max-w-[1100px] mx-auto px-6 md:px-12 py-8 mb-6 relative overflow-hidden border border-[#A855F7]/[.22]" style={{ background: "rgba(168,85,247,.04)" }}>
           <div className="absolute top-0 left-0 right-0 h-[1.5px]" style={{ background: "linear-gradient(90deg, rgba(168,85,247,.5) 0%, transparent 100%)" }} />
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div>
@@ -585,7 +564,7 @@ export default function TrainingPage() {
       )}
 
       {/* ══ COURSES GRID ═════════════════════════════════════════ */}
-      <div className="max-w-[1100px] mx-auto px-12 pb-20">
+      <div className="max-w-[1100px] mx-auto px-6 md:px-12 pb-20">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {filtered.map((c) => (
             <CourseCard 
@@ -603,7 +582,7 @@ export default function TrainingPage() {
 
       {/* ══ CTA BANNER ═══════════════════════════════════════════ */}
       <div
-        className="mx-12 mb-20 relative overflow-hidden border border-[#FF6B35]/[.22] px-12 py-10 flex items-center justify-between gap-8 flex-wrap"
+        className="mx-6 md:mx-12 mb-20 relative overflow-hidden border border-[#FF6B35]/[.22] px-6 md:px-12 py-10 flex items-center justify-between gap-8 flex-wrap"
         style={{ background: "rgba(255,107,53,.04)" }}
       >
         {/* Top gradient line */}
@@ -616,13 +595,7 @@ export default function TrainingPage() {
           style={{ background: "radial-gradient(ellipse,rgba(255,107,53,.1) 0%,transparent 70%)" }} />
 
         <div className="relative z-[1]">
-          <div className="text-[9px] font-bold tracking-[.35em] uppercase text-[#FF6B35] mb-2.5" style={syne}>
-            <EditableText contentId="training.cta.badge">Custom Programs</EditableText>
-          </div>
-          <h2 className="leading-[.95] tracking-[-0.01em] mb-2.5" style={{ ...bebasNeue, fontSize: "clamp(28px,3.5vw,42px)" }}>
-            <EditableText contentId="training.cta.title-line1">Need a tailored</EditableText><br />
-            <EditableText contentId="training.cta.title-line2">training program?</EditableText>
-          </h2>
+          <ProgramHeading contentKey="training.cta" badge="Custom Programs" first="Need a tailored" second="training program?" />
           <p className="text-[13px] font-light text-[#F0EAD6]/45 leading-[1.7] max-w-[460px]" style={dmSans}>
             <EditableText contentId="training.cta.description">We design custom curricula for institutions, colleges, and corporate teams. Tell us your requirements and we'll build the perfect program.</EditableText>
           </p>
