@@ -483,33 +483,22 @@ export default function Testimonials() {
       <div className="relative z-[2] max-w-[1200px] mx-auto px-12">
 
         {/* ── Header ── */}
-        <div className="flex items-end justify-between gap-8 flex-wrap mb-12">
+        <div className="home-heading flex items-end justify-between gap-8 flex-wrap mb-12">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-5">
+            <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-[22px]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-              <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
+              <span className="text-[9px] font-bold tracking-[.4em] uppercase text-[#FF6B35]" style={syne}>
                 What Students Say
               </span>
             </div>
-            <div>
-              <span className="block leading-[.9] tracking-[-0.01em]" style={{
-                ...bebasNeue,
-                fontSize: 'clamp(38px,6vw,68px)',
-                WebkitTextStroke: '1px rgba(240,234,214,.35)',
-                color: 'transparent',
-              }}>STRAIGHT FROM</span>
-              <span
-                className="block leading-[.9] tracking-[-0.01em] transition-all duration-700"
-                style={{
-                  ...bebasNeue,
-                  fontSize: 'clamp(38px,6vw,68px)',
-                  color: current.color,
-                  textShadow: `0 0 40px rgba(${current.rgb},.38)`,
-                }}
-              >THE BUILDERS</span>
-            </div>
-            <div className="w-14 h-px mt-5"
-              style={{ background: `linear-gradient(90deg,${current.color},transparent)`, transition: 'background .7s ease' }} />
+            <h2 className="leading-[.9] tracking-[-0.01em]" style={{ ...bebasNeue, fontSize:'clamp(38px,6vw,68px)' }}>
+              <span className="block" style={{ WebkitTextStroke:'1px rgba(240,234,214,.35)', color:'transparent' }}>STRAIGHT FROM</span>
+              <span className="block transition-all duration-700" style={{
+                color: current.color,
+                textShadow: `0 0 40px rgba(${current.rgb},.38)`,
+              }}>THE BUILDERS</span>
+            </h2>
+            <div className="w-14 h-px mt-5" style={{ background: `linear-gradient(90deg,${current.color},transparent)`, transition:'background .7s' }} />
           </div>
 
           {/* Overall rating display */}
