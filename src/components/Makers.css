@@ -1,0 +1,17 @@
+.makers {overflow-wrap:anywhere}
+.maker-tools,.maker-tools>div {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.maker-tools {margin:0 0 22px;font:13px monospace;color:#ccdceb}
+.maker-tools button,.maker-view>button,.maker-all {border:1px solid #6feaff55;padding:10px 16px;min-height:44px;background:#06131c;color:#7cf4ff;font:600 14px Arial,sans-serif}
+.maker-tools button:hover,.maker-all:hover,.maker-view>button:hover {border-color:#7cf4ff}
+.maker-all {display:flex;align-items:center;justify-content:space-between}
+.maker-photo {width:100%;aspect-ratio:1.75;object-fit:cover;object-position:center 36%}
+.maker-view {margin:auto;width:min(92vw,880px);max-height:94svh;background:#050b12;padding:16px;color:white}
+.maker-view::backdrop {background:#01040aeb}
+.maker-view>button {display:block;margin:0 0 12px auto}
+.maker-view img {width:100%;max-height:66svh;object-fit:contain}
+.maker-view .maker-tools {margin:14px 0 0;flex-wrap:nowrap}
+.makers [role=button]:focus-visible {outline:2px solid #7cf4ff;outline-offset:3px}
+.makers [style*="makerScroll"]:hover {animation-play-state:paused!important}
+@keyframes makerScroll {to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.makers *{animation:none!important;transition:none!important}}
+@media(max-width:700px){.makers .p-7 {padding:18px}.maker-tools>div{width:100%}.makers .leading-\[\.88\] {line-height:1.05}}
