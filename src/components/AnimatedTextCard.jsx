@@ -40,7 +40,6 @@ const AnimatedTextCard = forwardRef(function AnimatedTextCard({ data, staticMode
         </EditableText>
       </span>
 
-      {/* Chapter badge */}
       <div
         className="font-condensed font-light text-[.7rem] tracking-[.45em] uppercase px-3 py-1 self-start mb-4 border"
         style={{
@@ -49,50 +48,32 @@ const AnimatedTextCard = forwardRef(function AnimatedTextCard({ data, staticMode
           background: `rgba(${data.rgb},.07)`,
         }}
       >
-        <EditableText
-          contentId={`section-${sectionId}.chapter-label`}
-          textColor={data.accent}
-        >
+        <EditableText contentId={`section-${sectionId}.chapter-label`} textColor={data.accent}>
           {data.chapter}
         </EditableText>
       </div>
 
-      {/* Heading */}
-      <h2
-        className="font-display leading-[.9] tracking-[.025em] mb-5"
-        style={{ fontSize: 'clamp(2.8rem, 4.5vw, 5rem)' }}
-      >
+      <h2 className="font-display leading-[.9] tracking-[.025em] mb-5"
+        style={{ fontSize: 'clamp(2.8rem, 4.5vw, 5rem)' }}>
         <span className="block text-white">
-          <EditableText
-            contentId={`section-${sectionId}.title`}
-            textColor="rgba(255,255,255,1)"
-          >
+          <EditableText contentId={`section-${sectionId}.title`} textColor="rgba(255,255,255,1)">
             {data.title}
           </EditableText>
         </span>
         <span className="block" style={{ color: data.accent }}>
-          <EditableText
-            contentId={`section-${sectionId}.title-accent`}
-            textColor={data.accent}
-          >
+          <EditableText contentId={`section-${sectionId}.title-accent`} textColor={data.accent}>
             {data.titleAccent}
           </EditableText>
         </span>
       </h2>
 
-      {/* Subtitle */}
       <p className="font-condensed font-light text-[.95rem] tracking-[.12em] uppercase text-white/50 mb-5">
-        <EditableText
-          contentId={`section-${sectionId}.subtitle`}
-          textColor="rgba(255,255,255,.5)"
-        >
+        <EditableText contentId={`section-${sectionId}.subtitle`} textColor="rgba(255,255,255,.5)">
           {data.subtitle}
         </EditableText>
       </p>
 
-      {/* Animated rule — GSAP drives scaleX 0 → 1 */}
-      <div
-        className="card-rule w-14 h-[1.5px] mb-6 origin-left"
+      <div className="card-rule w-14 h-[1.5px] mb-6 origin-left"
         style={{ background: `linear-gradient(to right, ${data.accent}, rgba(${data.rgb},.4))` }}
       />
 
