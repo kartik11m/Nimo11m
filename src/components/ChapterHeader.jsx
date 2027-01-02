@@ -108,10 +108,10 @@ export default function ChapterHeader({ color, label, chapterId, onChapterUpdate
 
   return (
     <>
-      <div className="flex items-center justify-between gap-4 px-12 py-5 border-y border-white/[.055] bg-white/[.015]">
+      <div id={'robot-' + chapterId} tabIndex={-1} className="scroll-mt-16 flex items-center justify-between gap-4 px-6 md:px-12 py-5 border-y border-white/[.055] bg-white/[.015]">
         <div className="flex items-center gap-4 flex-1">
           <div className="w-8 h-px flex-shrink-0" style={{ background: color }} />
-          <span className="text-[8px] font-bold tracking-[.45em] uppercase text-[#F0EAD6]/25" style={{ fontFamily: "'Syne', sans-serif" }}>
+          <span className="text-[10px] font-bold tracking-[.2em] uppercase text-[#F0EAD6]/70" style={{ fontFamily: "'Syne', sans-serif" }}>
             {label}
           </span>
         </div>
