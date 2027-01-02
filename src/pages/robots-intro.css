@@ -1,0 +1,94 @@
+.robot-intro {
+  position:relative;
+  isolation:isolate;
+  padding-inline:clamp(24px,6vw,96px);
+  background:radial-gradient(ellipse at 8% 15%,#00c8e319,transparent 50%),
+             radial-gradient(ellipse at 91% 80%,#8b42e824,transparent 48%),#05070c;
+  border-bottom:1px solid #beeaff1a;
+}
+.robot-intro::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background-image:linear-gradient(#90f5ff0b 1px,transparent 1px),linear-gradient(90deg,#90f5ff0b 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(115deg,transparent 12%,black 77%);
+}
+.robot-intro__layout {
+  display:grid;
+  grid-template-columns:minmax(0,1.22fr) minmax(315px,1fr);
+  max-width:1100px;
+  margin:auto;
+  align-items:center;
+  gap:clamp(40px,8vw,120px);
+}
+.robot-intro__summary {max-width:48ch;font-size:clamp(15px,1.3vw,17px);line-height:1.7}
+.robot-intro__actions {display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.robot-intro .robot-intro__actions a {
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:48px;padding:0 20px;letter-spacing:.09em;
+  text-transform:uppercase;font-weight:700;
+  border:1px solid #b3ebff45;background:#ffffff04;
+}
+.robot-intro__actions a:first-child {background:#54f1f8;border-color:transparent}
+.robot-intro__actions a:hover {background:#142832;border-color:#54f1f8}
+.robot-intro__actions a:first-child:hover {background:#bdffff}
+.robot-index {
+  border:1px solid #b1e7ff2b;
+  background:linear-gradient(130deg,#101b27ed,#110f21e6);
+  padding:0 clamp(16px,2.2vw,32px);
+  box-shadow:0 18px 55px #0003;
+  border-radius:10px;
+}
+.robot-index__label {
+  display:flex;align-items:center;gap:14px;
+  padding:22px 0;color:#afc7d5;
+  font:600 11px/1.4 monospace;text-transform:uppercase;letter-spacing:.15em;
+}
+.robot-index__label::after {content:"";flex:1;height:1px;background:linear-gradient(90deg,#36dfeb99,#aa70f366)}
+.robot-intro .robot-index a {
+  display:grid;align-items:center;grid-template-columns:auto 1fr auto;
+  gap:clamp(12px,1.5vw,24px);padding:22px 0;
+  border-top:1px solid #bedcff1a;
+  font:400 16px/1.35 "DM Sans",Arial,sans-serif;letter-spacing:normal;
+  color:#eff7ff;
+}
+.robot-index__number {font:400 32px/1 "Bebas Neue",Impact,sans-serif;color:#66f5ff}
+.robot-index a:nth-of-type(2) .robot-index__number {color:#8fcaff}
+.robot-index a:nth-of-type(3) .robot-index__number {color:#c18aff}
+.robot-index small {display:block;color:#aabcca;margin-top:4px;font-size:13px}
+.robot-index svg {color:#91a7c1}
+.robot-index a:is(:hover,:focus-visible) :is(strong,svg) {color:#66f5ff}
+@media(prefers-reduced-motion:no-preference) {
+  .robot-intro__actions a,.robot-index svg,.robot-index strong {transition:color .25s,background-color .25s,transform .25s}
+  .robot-index a:hover svg {transform:translate(3px,3px)}
+}
+@media(max-width:800px){
+  .robot-intro__layout {grid-template-columns:minmax(0,1fr);gap:36px}
+  .robot-index a {padding-block:16px}
+  .robot-intro .robot-intro__actions a {flex:1 0 auto;padding-inline:10px;letter-spacing:.04em}
+}
+@media(max-width:365px){
+  .robot-intro .robot-intro__actions a {flex-basis:100%}
+}
+
+/* The viewport scrolls. Each film sticks only inside its own track. */
+body:has(.robot-program), .robot-program {
+  overflow-x:clip;
+  overflow-y:visible;
+}
+.robot-film-track {
+  height:calc(100vh + 2000px);
+  isolation:isolate;
+  overflow:clip;
+  background:#020203;
+}
+.robot-film-track > section {
+  position:sticky;
+  top:0;
+  height:100vh;
+}
+@media(max-width:767px) {
+  .robot-film-track {height:calc(100vh + 1400px)}
+}
