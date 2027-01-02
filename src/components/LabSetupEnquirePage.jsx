@@ -1,3 +1,4 @@
+import ProgramHeading from './ProgramHeading'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -187,7 +188,7 @@ export default function LabSetupEnquirePage() {
     <main className="bg-[#050508] text-[#F0EAD6] overflow-x-hidden" style={dmSans}>
 
       {/* ══ HERO ════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden px-12 pt-[140px] pb-16 border-b border-white/[.055]">
+      <section className="relative overflow-hidden px-6 md:px-12 program-page-top border-b border-white/[.055]">
         <div className="absolute -top-[100px] -left-[60px] w-[520px] h-[400px] rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(ellipse,rgba(255,107,53,.12) 0%,transparent 70%)' }} />
         <div className="absolute -bottom-[80px] -right-[40px] w-[460px] h-[360px] rounded-full pointer-events-none"
@@ -214,25 +215,7 @@ export default function LabSetupEnquirePage() {
 
           <div className="flex items-end justify-between gap-10 flex-wrap">
             <div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-                <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-                  Free Site Assessment Included
-                </span>
-              </div>
-              <span className="block leading-[.88]" style={{
-                ...bebasNeue, fontSize: 'clamp(44px,8vw,88px)',
-                WebkitTextStroke: '1px rgba(240,234,214,.35)', color: 'transparent',
-              }}>REQUEST</span>
-              <span className="block leading-[.88] text-[#FF6B35]" style={{
-                ...bebasNeue, fontSize: 'clamp(44px,8vw,88px)',
-                textShadow: '0 0 50px rgba(255,107,53,.38)',
-              }}>A PROPOSAL</span>
-              <span className="block mt-2 font-bold tracking-[.18em] uppercase text-[#00F5FF]"
-                style={{ ...syne, fontSize: 'clamp(11px,1.4vw,15px)' }}>
-                Lab Setup Division · Nimo Labs
-              </span>
-              <div className="w-14 h-px mt-5" style={{ background: 'linear-gradient(90deg,#FF6B35,transparent)' }} />
+              <ProgramHeading contentKey="lab-enquiry.hero" tone="cyan" as="h1" badge="Free Site Assessment Included" first="Request" second="A Proposal" subtitle="Lab Setup Division &middot; Nimo Labs" />
             </div>
 
             {/* Promise card */}
@@ -263,7 +246,7 @@ export default function LabSetupEnquirePage() {
       </section>
 
       {/* ══ FORM ════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden px-12 py-16">
+      <section className="relative overflow-hidden px-6 md:px-12 py-16">
         <div className="absolute inset-0 pointer-events-none" style={{
           backgroundImage: 'linear-gradient(rgba(255,107,53,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,107,53,.018) 1px,transparent 1px)',
           backgroundSize: '48px 48px',
