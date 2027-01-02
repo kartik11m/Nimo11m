@@ -1,3 +1,4 @@
+import ProgramHeading from './ProgramHeading'
 import { useState, useEffect, useRef } from 'react'
 
 const bebasNeue = { fontFamily: "'Bebas Neue', sans-serif" }
@@ -15,7 +16,7 @@ const subjects = [
 // ── Typewriter prompts cycling in message placeholder ─────────────
 const messagePlaceholders = [
   'Tell us about your school and student group...',
-  'Ask anything about our Summer Camp 2025...',
+  'Ask anything about our summer camp...',
   'Want a custom robotics workshop? Describe it...',
   'Questions about a specific course? Go ahead...',
   'Need a quote for your institution? Ask here...',
@@ -298,28 +299,8 @@ export default function ContactSection() {
       <div className="relative z-[2] max-w-[1100px] mx-auto px-12">
 
         {/* ── Header ── */}
-        <div className="mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-            <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-              Get In Touch
-            </span>
-          </div>
-          <div>
-            <span className="block leading-[.9] tracking-[-0.01em]" style={{
-              ...bebasNeue,
-              fontSize: 'clamp(42px,7vw,80px)',
-              WebkitTextStroke: '1px rgba(240,234,214,.35)',
-              color: 'transparent',
-            }}>LET'S</span>
-            <span className="block leading-[.9] tracking-[-0.01em] text-[#FF6B35]" style={{
-              ...bebasNeue,
-              fontSize: 'clamp(42px,7vw,80px)',
-              textShadow: '0 0 50px rgba(255,107,53,.38)',
-            }}>TALK</span>
-          </div>
-          <div className="w-14 h-px mt-5"
-            style={{ background: 'linear-gradient(90deg,#FF6B35,transparent)' }} />
+        <div className="home-heading mb-12">
+          <ProgramHeading contentKey="home.contact" badge="Get In Touch" first="Let's" second="Talk" />
         </div>
 
         {/* ── Main grid ── */}
@@ -339,47 +320,7 @@ export default function ContactSection() {
             <div className="flex flex-col gap-2.5">
               <InfoCard icon="📍" label="Visit Us"    color="#FF6B35" rgb="255,107,53" value="Nimo Labs HQ, Bhopal, MP 462001" />
               <InfoCard icon="✉️" label="Email"       color="#00F5FF" rgb="0,245,255"  value="hello@nimolabs.in" link="mailto:hello@nimolabs.in" />
-              <InfoCard icon="📱" label="WhatsApp"    color="#A855F7" rgb="168,85,247" value="+91 98765 43210" link="https://wa.me/919876543210" />
               <InfoCard icon="🕐" label="Lab Hours"   color="#FF006E" rgb="255,0,110"  value="Mon–Sat · 9 AM – 8 PM" />
-            </div>
-
-            {/* Social links */}
-            <div className="pt-2">
-              <div className="text-[8px] font-bold tracking-[.38em] uppercase text-[#F0EAD6]/[.25] mb-3" style={syne}>
-                Find Us Online
-              </div>
-              <div className="flex gap-2 flex-wrap">
-                {[
-                  { label: 'Instagram', color: '#FF6B35', rgb: '255,107,53', href: '#' },
-                  { label: 'YouTube',   color: '#FF006E', rgb: '255,0,110',  href: '#' },
-                  { label: 'LinkedIn',  color: '#00F5FF', rgb: '0,245,255',  href: '#' },
-                  { label: 'GitHub',    color: '#A855F7', rgb: '168,85,247', href: '#' },
-                ].map((s) => (
-                  <a
-                    key={s.label}
-                    href={s.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[8px] font-bold tracking-[.3em] uppercase no-underline px-3.5 py-2 border transition-all duration-200 hover:-translate-y-px"
-                    style={{
-                      ...syne,
-                      color:       s.color,
-                      borderColor: `rgba(${s.rgb},.25)`,
-                      background:  `rgba(${s.rgb},.06)`,
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.background  = `rgba(${s.rgb},.14)`
-                      e.currentTarget.style.boxShadow   = `0 0 14px rgba(${s.rgb},.22)`
-                      e.currentTarget.style.borderColor = `rgba(${s.rgb},.5)`
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.background  = `rgba(${s.rgb},.06)`
-                      e.currentTarget.style.boxShadow   = 'none'
-                      e.currentTarget.style.borderColor = `rgba(${s.rgb},.25)`
-                    }}
-                  >{s.label}</a>
-                ))}
-              </div>
             </div>
 
             {/* Response time badge */}
