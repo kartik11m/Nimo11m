@@ -1,5 +1,6 @@
+import ProgramHeading from '../components/ProgramHeading'
 import { useState, useMemo, useEffect, useCallback } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
 import CardActions from '../components/CardActions'
 
@@ -128,7 +129,7 @@ function PostCard({ post, large = false, isOwner, hideOwnerActions = false, onEd
             transition: 'color .3s ease',
           }}
         >
-          {data.title}
+          <Link className="after:absolute after:inset-0" to={'/blog/'+(post._id || data.id)}>{data.title}</Link>
         </h3>
 
         {large && (
@@ -150,7 +151,7 @@ function PostCard({ post, large = false, isOwner, hideOwnerActions = false, onEd
             </span>
             <span className="text-[9px] font-bold tracking-[.28em] uppercase transition-colors duration-300"
               style={{ ...syne, color: hov ? data.color : 'rgba(240,234,214,.3)' }}>
-              Read →
+              View &rarr;
             </span>
           </div>
         )}
@@ -160,8 +161,10 @@ function PostCard({ post, large = false, isOwner, hideOwnerActions = false, onEd
 }
 
 // ── MAIN PAGE ─────────────────────────────────────────────────────
-export default function BlogPage() {
+export default function BlogPage({ embedded = false }) {
   const { getCards, isOwner, deleteCard } = useOwnerAuth()
+  const {postId}=useParams()
+  const [loaded,setLoaded]=useState(false)
   const [activeFilter, setActiveFilter] = useState('all')
   const [page,         setPage]         = useState(1)
   const [blogsData, setBlogsData] = useState(FALLBACK_POSTS.map((b, idx) => ({ _id:`blog-${idx}`, data:b })))
@@ -176,7 +179,7 @@ export default function BlogPage() {
   }, [getCards])
 
   useEffect(() => {
-    loadBlogs()
+    loadBlogs().finally(()=>setLoaded(true))
   }, [loadBlogs])
 
   const filtered = useMemo(() => {
@@ -201,17 +204,38 @@ export default function BlogPage() {
     return !blogData.featured
   })
 
+  if(postId) {
+    // Links created before the CMS loaded use zero-based blog-N IDs.
+    const legacy = /^blog-(\d+)$/.exec(postId)
+    const preview = legacy ? FALLBACK_POSTS[Number(legacy[1])] : undefined
+    const article = blogsData.find(b => String(b._id) === postId || String(b.data?.id) === postId)?.data
+      ?? (preview && blogsData.find(b => b.data?.title === preview.title)?.data)
+      ?? preview
+    const text=article?.content || article?.body
+    return <article className="mx-auto max-w-3xl px-6 py-16">
+      <Link to="/blog" className="text-cyan">&larr; All articles</Link>
+      {article ? <>
+        <p className="mt-12 text-orange">{article.tag} / {article.date}</p>
+        <h1 className="program-heading__title my-6 uppercase text-[#C18AFF] break-words">{article.title}</h1>
+        {(article.img || article.src) && <img className="w-full max-h-96 object-cover mb-8" src={article.img || article.src} alt=""/>}
+        <p className="text-lg text-white/80 leading-relaxed">{article.excerpt || article.description}</p>
+        {typeof text==='string' && text.trim() ? <p className="my-6 whitespace-pre-wrap">{text}</p> :
+          <p className="mt-6 text-sm text-white/60">Article preview only. <Link className="text-cyan" to="/training">Explore related training &rarr;</Link></p>}
+      </> : <p className="my-10">{loaded?'This article is unavailable.':'Loading article...'}</p>}
+    </article>
+  }
+
   return (
     <main className="bg-[#050508] text-[#F0EAD6] overflow-x-hidden" style={dmSans}>
 
       {/* ══ HERO ═════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden px-12 pt-[140px] pb-20 border-b border-white/[.055]">
+      <section className="relative overflow-hidden px-6 md:px-12 program-page-top border-b border-white/[.055]">
         <div className="absolute -top-[100px] -left-[60px] w-[520px] h-[400px] rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse,rgba(255,107,53,.12) 0%,transparent 70%)' }} />
+          style={{ background: 'radial-gradient(ellipse,rgba(168,85,247,.12) 0%,transparent 70%)' }} />
         <div className="absolute -bottom-[80px] -right-[40px] w-[460px] h-[360px] rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse,rgba(168,85,247,.1) 0%,transparent 70%)' }} />
+          style={{ background: 'radial-gradient(ellipse,rgba(0,223,255,.08) 0%,transparent 70%)' }} />
         <div className="absolute inset-0 pointer-events-none" style={{
-          backgroundImage: 'linear-gradient(rgba(255,107,53,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,107,53,.022) 1px,transparent 1px)',
+          backgroundImage: 'linear-gradient(rgba(193,138,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(193,138,255,.022) 1px,transparent 1px)',
           backgroundSize: '48px 48px',
         }} />
         <div className="absolute inset-0 pointer-events-none" style={{
@@ -221,27 +245,7 @@ export default function BlogPage() {
         <div className="relative z-[2] max-w-[1100px] mx-auto">
           <div className="flex items-end justify-between gap-10 flex-wrap">
             <div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-[22px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-                <span className="text-[9px] font-bold tracking-[.4em] uppercase text-[#FF6B35]" style={syne}>
-                  From The Lab
-                </span>
-              </div>
-              <div className="mb-5">
-                <span className="block leading-[.88]" style={{
-                  ...bebasNeue, fontSize: 'clamp(50px,9vw,96px)',
-                  WebkitTextStroke: '1px rgba(240,234,214,.35)', color: 'transparent',
-                }}>BLOG &</span>
-                <span className="block leading-[.88] text-[#FF6B35]" style={{
-                  ...bebasNeue, fontSize: 'clamp(50px,9vw,96px)',
-                  textShadow: '0 0 50px rgba(255,107,53,.38)',
-                }}>TUTORIALS</span>
-                <span className="block mt-2 font-bold tracking-[.18em] uppercase text-[#00F5FF]"
-                  style={{ ...syne, fontSize: 'clamp(11px,1.5vw,16px)' }}>
-                  Guides · Projects · Deep Dives · Explainers
-                </span>
-              </div>
-              <div className="w-14 h-px mb-6" style={{ background: 'linear-gradient(90deg,#FF6B35,transparent)' }} />
+              <ProgramHeading contentKey="blog.hero" tone="purple" as={embedded ? "h2" : "h1"} badge="From The Lab" first="Blog &amp;" second="Tutorials" subtitle="Guides &middot; Projects &middot; Deep Dives &middot; Explainers" />
               <p className="font-light leading-[1.9] text-[#F0EAD6]/50 max-w-[480px]"
                 style={{ ...dmSans, fontSize: 'clamp(13px,1.3vw,15px)' }}>
                 Real tutorials written by the same instructors who teach our courses.
@@ -277,7 +281,7 @@ export default function BlogPage() {
       </section>
 
       {/* ══ FEATURED POST ════════════════════════════════════════ */}
-      <section className="relative overflow-hidden px-12 py-14 border-b border-white/[.055]">
+      <section className="relative overflow-hidden px-6 md:px-12 py-14 border-b border-white/[.055]">
         <div className="absolute inset-0 pointer-events-none" style={{
           backgroundImage: 'linear-gradient(rgba(255,107,53,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,107,53,.018) 1px,transparent 1px)',
           backgroundSize: '48px 48px',
@@ -318,7 +322,7 @@ export default function BlogPage() {
       </section>
 
       {/* ══ FILTER + GRID ════════════════════════════════════════ */}
-      <section className="relative overflow-hidden px-12 py-14">
+      <section className="relative overflow-hidden px-6 md:px-12 py-14">
         <div className="absolute inset-0 pointer-events-none" style={{
           backgroundImage: 'linear-gradient(rgba(255,107,53,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,107,53,.018) 1px,transparent 1px)',
           backgroundSize: '48px 48px',
@@ -434,54 +438,6 @@ export default function BlogPage() {
               </button>
             </div>
           )}
-        </div>
-      </section>
-
-      {/* ══ NEWSLETTER CTA ══════════════════════════════════════ */}
-      <section className="relative overflow-hidden px-12 py-16 border-t border-white/[.055]">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(ellipse,rgba(255,107,53,.08) 0%,transparent 70%)' }} />
-        <div className="absolute inset-0 pointer-events-none" style={{
-          backgroundImage: 'linear-gradient(rgba(255,107,53,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(255,107,53,.018) 1px,transparent 1px)',
-          backgroundSize: '48px 48px',
-        }} />
-
-        <div className="relative z-[2] max-w-[1100px] mx-auto">
-          <div className="h-[1.5px] mb-10"
-            style={{ background: 'linear-gradient(90deg,transparent,#FF6B35,#A855F7,transparent)' }} />
-          <div className="flex items-center justify-between gap-10 flex-wrap">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-[6px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-4">
-                <span className="w-1 h-1 rounded-full bg-[#FF6B35]" />
-                <span className="text-[8px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-                  Stay Sharp
-                </span>
-              </div>
-              <span className="block leading-[.9]" style={{
-                ...bebasNeue, fontSize: 'clamp(28px,4.5vw,52px)',
-                WebkitTextStroke: '1px rgba(240,234,214,.35)', color: 'transparent',
-              }}>NEW TUTORIALS</span>
-              <span className="block leading-[.9] text-[#FF6B35]" style={{
-                ...bebasNeue, fontSize: 'clamp(28px,4.5vw,52px)',
-                textShadow: '0 0 30px rgba(255,107,53,.35)',
-              }}>IN YOUR INBOX</span>
-              <div className="w-12 h-px mt-4" style={{ background: 'linear-gradient(90deg,#FF6B35,transparent)' }} />
-            </div>
-            <div className="flex gap-0 w-full sm:w-auto">
-              <input
-                type="email"
-                placeholder="your@email.com"
-                className="flex-1 sm:w-[280px] bg-white/[.03] border border-white/[.09] border-r-0 px-4 py-3.5 text-[#F0EAD6] text-[13px] outline-none focus:border-[#FF6B35]/50 placeholder:text-[#F0EAD6]/20 transition-colors"
-                style={dmSans}
-              />
-              <button
-                className="text-[9px] font-bold tracking-[.3em] uppercase text-white bg-[#FF6B35] px-6 py-3.5 border-none cursor-pointer transition-all hover:bg-[#ff8040] hover:shadow-[0_0_20px_rgba(255,107,53,.35)]"
-                style={syne}
-              >
-                Subscribe
-              </button>
-            </div>
-          </div>
         </div>
       </section>
 
