@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react'
 
 const OwnerAuthContext = createContext()
 
@@ -16,76 +16,15 @@ export function OwnerAuthProvider({ children }) {
   const [token, setToken] = useState(() => normalizeToken(localStorage.getItem('ownerToken')))
   const [loading, setLoading] = useState(true)
 
-  const logout = () => {
-    setIsOwner(false)
-    setToken(null)
-    localStorage.removeItem('ownerToken')
-  }
-
-  const validateStoredToken = useCallback(async (storedToken) => {
-    if (!storedToken) return false
-
-    try {
-      const res = await fetch(`${API_URL}/owner/me`, {
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${storedToken}`,
-        },
-      })
-
-      const data = await res.json()
-      return res.ok && data.success
-    } catch (error) {
-      console.error('Token validation failed:', error)
-      return false
-    }
-  }, [])
-
-  const handleResponse = useCallback(async (res) => {
-    let data
-    try {
-      data = await res.json()
-    } catch (err) {
-      // non-JSON response
-      if (res.status === 401) {
-        logout()
-        throw new Error('Invalid token')
-      }
-      throw new Error(res.statusText || 'Request failed')
-    }
-
-    if (res.status === 401) {
-      logout()
-      throw new Error(data.message || 'Invalid token')
-    }
-
-    if (!res.ok || !data.success) {
-      throw new Error(data.message || res.statusText || 'Request failed')
-    }
-
-    return data
-  }, [logout])
-
+  // Initialize from localStorage
   useEffect(() => {
-    const initializeAuth = async () => {
-      const storedToken = normalizeToken(localStorage.getItem('ownerToken'))
-      if (!storedToken) {
-        setLoading(false)
-        return
-      }
-
-      const valid = await validateStoredToken(storedToken)
-      if (valid) {
-        setToken(storedToken)
-        setIsOwner(true)
-      } else {
-        logout()
-      }
-      setLoading(false)
+    const storedToken = normalizeToken(localStorage.getItem('ownerToken'))
+    if (storedToken) {
+      setToken(storedToken)
+      setIsOwner(true)
     }
-
-    initializeAuth()
-  }, [validateStoredToken])
+    setLoading(false)
+  }, [])
 
   const login = async (email, password) => {
     setLoading(true)
@@ -113,6 +52,29 @@ export function OwnerAuthProvider({ children }) {
     }
   }
 
+  const logout = () => {
+    setIsOwner(false)
+    setToken(null)
+    localStorage.removeItem('ownerToken')
+  }
+
+  const [textByKey, setTextByKey] = useState(() => new Map())
+  const contentRequest = useRef(null)
+  const loadText = useCallback(() => {
+    if (contentRequest.current) return
+    contentRequest.current = fetch(`${API_URL}/content`)
+      .then(res => res.json())
+      .then(data => {
+        if (!data.success) throw new Error(data.message)
+        const rows = data.content.filter(row => typeof row.content === 'string')
+        // Keep edits committed while the initial read was in flight.
+        setTextByKey(current => new Map([...rows.map(row => [row.key, row.content]), ...current]))
+      })
+      .catch(error => {
+        contentRequest.current = null
+        console.error('Content load failed:', error)
+      })
+  }, [])
 
   const updateContent = useCallback(async (contentId, content) => {
     try {
@@ -120,12 +82,14 @@ export function OwnerAuthProvider({ children }) {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ content }),
       })
 
-      const data = await handleResponse(res)
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message)
+      setTextByKey(current => new Map(current).set(contentId, data.content.content))
       return data
     } catch (error) {
       console.error('Update failed:', error)
@@ -139,7 +103,8 @@ export function OwnerAuthProvider({ children }) {
         headers: { 'Content-Type': 'application/json' },
       })
 
-      const data = await handleResponse(res)
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message)
       return data.content || []
     } catch (error) {
       console.error('Fetch page content failed:', error)
@@ -158,7 +123,8 @@ export function OwnerAuthProvider({ children }) {
         body: JSON.stringify({ page, label, content: value }),
       })
 
-      const data = await handleResponse(res)
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message)
       return data.content
     } catch (error) {
       console.error('Save page content failed:', error)
@@ -173,7 +139,8 @@ export function OwnerAuthProvider({ children }) {
         headers: { 'Content-Type': 'application/json' },
       })
 
-      const data = await handleResponse(res)
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message)
       return data.data
     } catch (error) {
       console.error('Fetch cards failed:', error)
@@ -187,12 +154,13 @@ export function OwnerAuthProvider({ children }) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ cardType, page, data: cardData }),
       })
 
-      const data = await handleResponse(res)
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message)
       return data.data
     } catch (error) {
       console.error('Add card failed:', error)
@@ -206,12 +174,13 @@ export function OwnerAuthProvider({ children }) {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ data: cardData }),
       })
 
-      const data = await handleResponse(res)
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message)
       return data.data
     } catch (error) {
       console.error('Update card failed:', error)
@@ -225,11 +194,12 @@ export function OwnerAuthProvider({ children }) {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          Authorization: `Bearer ${token}`,
         },
       })
 
-      const data = await handleResponse(res)
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message)
       return data
     } catch (error) {
       console.error('Delete card failed:', error)
@@ -243,12 +213,13 @@ export function OwnerAuthProvider({ children }) {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ cardType, page, cardIds }),
       })
 
-      const data = await handleResponse(res)
+      const data = await res.json()
+      if (!data.success) throw new Error(data.message)
       return data.data
     } catch (error) {
       console.error('Reorder cards failed:', error)
@@ -262,7 +233,7 @@ export function OwnerAuthProvider({ children }) {
     loading,
     login,
     logout,
-    updateContent,
+    textByKey, loadText, updateContent,
     getPageContent,
     savePageContent,
     getCards,
@@ -284,5 +255,3 @@ export function useOwnerAuth() {
   }
   return context
 }
-
-
