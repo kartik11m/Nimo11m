@@ -1,3 +1,4 @@
+import ProgramHeading from '../components/ProgramHeading'
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
@@ -428,6 +429,7 @@ function LevelBadge({ level, color, rgb }) {
 function AchievementCard({ ach, color, rgb, isOwner, onEdit, onDelete }) {
   const [hov,      setHov]      = useState(false)
   const [expanded, setExpanded] = useState(false)
+  const [failedImage, setFailedImage] = useState(null)
   const m = MEDAL[ach.medal]
 
   return (
@@ -469,9 +471,9 @@ function AchievementCard({ ach, color, rgb, isOwner, onEdit, onDelete }) {
         style={{ borderBottom: `1px solid rgba(${rgb},.35)`, borderRight: `1px solid rgba(${rgb},.35)`, opacity: hov ? 1 : 0, transition: 'opacity .3s' }} />
 
       {/* Photo */}
-      {ach.img && (
+      {ach.img && failedImage !== ach.img ? (
         <div className="relative overflow-hidden flex-shrink-0" style={{ height: 180 }}>
-          <img src={ach.img} alt={ach.project}
+          <img onError={() => setFailedImage(ach.img)} src={ach.img} alt={ach.project}
             className="w-full h-full object-cover"
             style={{ transform: hov ? 'scale(1.05)' : 'scale(1)', transition: 'transform .6s ease' }}
           />
@@ -488,6 +490,11 @@ function AchievementCard({ ach, color, rgb, isOwner, onEdit, onDelete }) {
           <div className="absolute top-3 right-3 z-10">
             <LevelBadge level={ach.level} color={color} rgb={rgb} />
           </div>
+        </div>
+       ) : (
+        <div className="flex items-center justify-between px-6 pt-6 text-sm" style={{ color }}>
+          <span>{ach.year}</span>
+          <LevelBadge level={ach.level} color={color} rgb={rgb} />
         </div>
       )}
 
@@ -581,7 +588,7 @@ function AchievementCard({ ach, color, rgb, isOwner, onEdit, onDelete }) {
 }
 
 // ── Photo tile ───────────────────────────────────────────────────
-function PhotoTile({ photo, index, color, rgb, isOwner, onEditPhoto, onDeletePhoto, onOpen }) {
+function PhotoTile({ photo, index, color, rgb, isOwner, onEditPhoto, onDeletePhoto, onOpen, onUnavailable }) {
   const [hov, setHov] = useState(false)
 
   return (
@@ -611,7 +618,7 @@ function PhotoTile({ photo, index, color, rgb, isOwner, onEditPhoto, onDeletePho
           >🗑</button>
         </div>
       )}
-      <img src={photo.src} alt={photo.caption}
+      <img onError={() => onUnavailable(photo.src)} src={photo.src} alt={photo.caption}
         className="w-full h-full object-cover"
         style={{ transform: hov ? 'scale(1.08)' : 'scale(1)', transition: 'transform .5s ease' }}
       />
@@ -637,7 +644,7 @@ function PhotoTile({ photo, index, color, rgb, isOwner, onEditPhoto, onDeletePho
 }
 
 // ── Photo strip ────────────────────────────────────────────────────
-function PhotoStrip({ photos, color, rgb, isOwner, onEditPhoto, onDeletePhoto }) {
+function PhotoStrip({ photos, color, rgb, isOwner, onEditPhoto, onDeletePhoto, onUnavailable }) {
   const [lightbox, setLightbox] = useState(null)
   return (
     <>
@@ -652,7 +659,7 @@ function PhotoStrip({ photos, color, rgb, isOwner, onEditPhoto, onDeletePhoto })
             isOwner={isOwner}
             onEditPhoto={onEditPhoto}
             onDeletePhoto={onDeletePhoto}
-            onOpen={setLightbox}
+            onOpen={setLightbox} onUnavailable={onUnavailable}
           />
         ))}
       </div>
@@ -693,6 +700,8 @@ function PhotoStrip({ photos, color, rgb, isOwner, onEditPhoto, onDeletePhoto })
 // ── Competition section ────────────────────────────────────────────
 function CompetitionSection({ comp, isOwner, refreshCompetitions, page }) {
   const { updateCard } = useOwnerAuth()
+  const [missing, setMissing] = useState([])
+  const gallery = (comp.photos || []).filter(photo => isOwner || (photo.src && !missing.includes(photo.src)))
   const sectionId = comp.id || comp._id
   const [achievementDraft, setAchievementDraft] = useState(null)
   const [photoDraft, setPhotoDraft] = useState(null)
@@ -849,27 +858,10 @@ function CompetitionSection({ comp, isOwner, refreshCompetitions, page }) {
               </div>
             </div>
 
-            <div>
-              <span className="block leading-[.88]" style={{
-                ...bebasNeue,
-                fontSize: 'clamp(32px,5vw,60px)',
-                WebkitTextStroke: '1px rgba(240,234,214,.35)',
-                color: 'transparent',
-              }}>
-                {comp.name.split(' ').slice(0, Math.ceil(comp.name.split(' ').length/2)).join(' ')}
-              </span>
-              <span className="block leading-[.88]" style={{
-                ...bebasNeue,
-                fontSize: 'clamp(32px,5vw,60px)',
-                color: comp.color,
-                textShadow: `0 0 30px rgba(${comp.rgb},.38)`,
-              }}>
-                {comp.name.split(' ').slice(Math.ceil(comp.name.split(' ').length/2)).join(' ')}
-              </span>
-            </div>
-
-            <div className="w-12 h-px my-5"
-              style={{ background: `linear-gradient(90deg,${comp.color},transparent)` }} />
+            <ProgramHeading tone="pink"
+              first={comp.name.split(' ').slice(0, Math.ceil(comp.name.split(' ').length/2)).join(' ')}
+              second={comp.name.split(' ').slice(Math.ceil(comp.name.split(' ').length/2)).join(' ')}
+            />
 
             <p className="font-light leading-[1.8] text-[#F0EAD6]/50 text-[13px]" style={dmSans}>
               {comp.description}
@@ -945,7 +937,7 @@ function CompetitionSection({ comp, isOwner, refreshCompetitions, page }) {
         </div>
 
         {/* ── Photo gallery ── */}
-        <div>
+        {(isOwner || gallery.length > 0) && <div>
           <div className="flex items-center justify-between gap-3 mb-6">
             <div className="flex items-center gap-3">
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: comp.color, boxShadow: `0 0 8px rgba(${comp.rgb},.7)` }} />
@@ -962,8 +954,8 @@ function CompetitionSection({ comp, isOwner, refreshCompetitions, page }) {
               >+ Add</button>
             )}
           </div>
-          <PhotoStrip photos={comp.photos || []} color={comp.color} rgb={comp.rgb} isOwner={isOwner} onEditPhoto={photo => openPhotoEditor(photo, (comp.photos || []).findIndex(item => item.id === photo.id))} onDeletePhoto={deletePhoto} />
-        </div>
+          <PhotoStrip key={gallery.length} photos={gallery} onUnavailable={src => setMissing(prev => prev.includes(src) ? prev : [...prev, src])} color={comp.color} rgb={comp.rgb} isOwner={isOwner} onEditPhoto={photo => openPhotoEditor(photo, (comp.photos || []).findIndex(item => item.id === photo.id))} onDeletePhoto={deletePhoto} />
+        </div>}
 
         {achievementDraft && (
           <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/70 p-4">
@@ -1362,7 +1354,7 @@ export default function CompetitionsPage() {
       <StickyNav active={activeSection} sections={competitionsData} />
 
       {/* ══ HERO ════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden px-12 pt-[140px] pb-20 border-b border-white/[.055]">
+      <section className="relative overflow-hidden px-6 md:px-12 program-page-top border-b border-white/[.055]">
         <div className="absolute -top-[100px] -left-[60px] w-[560px] h-[440px] rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(ellipse,rgba(255,107,53,.12) 0%,transparent 70%)' }} />
         <div className="absolute -bottom-[80px] -right-[40px] w-[500px] h-[400px] rounded-full pointer-events-none"
@@ -1380,29 +1372,7 @@ export default function CompetitionsPage() {
 
             {/* Left */}
             <div className="max-w-[600px]">
-              <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-[22px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-                <span className="text-[9px] font-bold tracking-[.4em] uppercase text-[#FF6B35]" style={syne}>
-                  Award Record · 2021–2025
-                </span>
-              </div>
-
-              <div className="mb-5">
-                <span className="block leading-[.88]" style={{
-                  ...bebasNeue, fontSize: 'clamp(52px,10vw,104px)',
-                  WebkitTextStroke: '1px rgba(240,234,214,.35)', color: 'transparent',
-                }}>OUR</span>
-                <span className="block leading-[.88] text-[#FF6B35]" style={{
-                  ...bebasNeue, fontSize: 'clamp(52px,10vw,104px)',
-                  textShadow: '0 0 50px rgba(255,107,53,.38)',
-                }}>CHAMPIONS</span>
-                <span className="block mt-2 font-bold tracking-[.18em] uppercase text-[#00F5FF]"
-                  style={{ ...syne, fontSize: 'clamp(11px,1.5vw,16px)' }}>
-                  WRO · TYE · Science · Drone · Innovation
-                </span>
-              </div>
-
-              <div className="w-14 h-px mb-6" style={{ background:'linear-gradient(90deg,#FF6B35,transparent)' }} />
+              <ProgramHeading contentKey="competitions.hero" tone="pink" as="h1" badge="Award Record &middot; 2021-2025" first="Our" second="Champions" subtitle="WRO &middot; TYE &middot; Science &middot; Drone &middot; Innovation" />
               <p className="font-light leading-[1.9] text-[#F0EAD6]/50 max-w-[500px]"
                 style={{ ...dmSans, fontSize:'clamp(13px,1.3vw,15px)' }}>
                 Real students. Real robots. Real stages. This is the record of
@@ -1503,7 +1473,7 @@ export default function CompetitionsPage() {
 
       {/* ══ HALL OF FAME ══════════════════════════════════════════ */}
       {hallOfFame.length > 0 && (
-        <section className="relative overflow-hidden px-12 py-20 border-b border-white/[.055]">
+        <section className="relative overflow-hidden px-6 md:px-12 py-20 border-b border-white/[.055]">
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] rounded-full pointer-events-none"
             style={{ background:'radial-gradient(ellipse,rgba(255,215,0,.06) 0%,transparent 70%)' }} />
           <div className="absolute inset-0 pointer-events-none" style={{
@@ -1514,21 +1484,7 @@ export default function CompetitionsPage() {
           <div className="relative z-[2] max-w-[1100px] mx-auto">
             <div className="mb-12 flex items-end justify-between gap-4">
               <div>
-                <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-                  <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-                    Multi-Competition Champions
-                  </span>
-                </div>
-                <span className="block leading-[.9]" style={{
-                  ...bebasNeue, fontSize:'clamp(36px,5.5vw,60px)',
-                  WebkitTextStroke:'1px rgba(240,234,214,.35)', color:'transparent',
-                }}>HALL OF</span>
-                <span className="block leading-[.9] text-[#FF6B35]" style={{
-                  ...bebasNeue, fontSize:'clamp(36px,5.5vw,60px)',
-                  textShadow:'0 0 30px rgba(255,107,53,.35)',
-                }}>FAME</span>
-                <div className="w-14 h-px mt-5" style={{ background:'linear-gradient(90deg,#FF6B35,transparent)' }} />
+                <ProgramHeading contentKey="competitions.hall" tone="pink" badge="Multi-Competition Champions" first="Hall of" second="Fame" />
               </div>
               {isOwner && (
                 <button
@@ -1581,7 +1537,7 @@ export default function CompetitionsPage() {
       )}
 
       {/* ══ CLOSING CTA ═══════════════════════════════════════════ */}
-      <section className="relative overflow-hidden px-12 py-20">
+      <section className="relative overflow-hidden px-6 md:px-12 py-20">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[360px] rounded-full pointer-events-none"
           style={{ background:'radial-gradient(ellipse,rgba(255,107,53,.09) 0%,transparent 70%)' }} />
         <div className="absolute inset-0 pointer-events-none" style={{
@@ -1591,22 +1547,7 @@ export default function CompetitionsPage() {
         <div className="relative z-[2] max-w-[1100px] mx-auto text-center">
           <div className="h-[1.5px] mb-10"
             style={{ background:'linear-gradient(90deg,transparent,#FF6B35,#A855F7,transparent)' }} />
-          <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-            <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-              Your Name Could Be Here
-            </span>
-          </div>
-          <span className="block leading-[.88]" style={{
-            ...bebasNeue, fontSize:'clamp(38px,7vw,76px)',
-            WebkitTextStroke:'1px rgba(240,234,214,.35)', color:'transparent',
-          }}>COMPETE AT THE</span>
-          <span className="block leading-[.88] text-[#FF6B35]" style={{
-            ...bebasNeue, fontSize:'clamp(38px,7vw,76px)',
-            textShadow:'0 0 50px rgba(255,107,53,.4)',
-          }}>HIGHEST LEVEL</span>
-          <div className="w-14 h-px mx-auto my-7"
-            style={{ background:'linear-gradient(90deg,transparent,#FF6B35,transparent)' }} />
+          <ProgramHeading contentKey="competitions.cta" tone="pink" centered badge="Your Name Could Be Here" first="Compete at the" second="Highest Level" />
           <p className="font-light text-[#F0EAD6]/45 max-w-[500px] mx-auto mb-10 leading-[1.9]"
             style={{ ...dmSans, fontSize:'clamp(13px,1.3vw,15px)' }}>
             Every student on this page started with zero experience.
