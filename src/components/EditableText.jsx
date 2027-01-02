@@ -1,65 +1,49 @@
+import { createPortal } from 'react-dom'
 import { useState, useEffect, useRef } from 'react'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
 
 const dmSans = { fontFamily: "'DM Sans', sans-serif" }
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
-
 export default function EditableText({ contentId, children, className = '', accent = '#FF6B35', textColor = 'rgba(255,255,255,.45)', hasGradient = false, style = {} }) {
-  const { isOwner, updateContent } = useOwnerAuth()
+  const { token, isOwner, updateContent, loadText, textByKey } = useOwnerAuth()
   const [isEditing, setIsEditing] = useState(false)
   // Convert children to string to handle React elements
   const childrenString = typeof children === 'string' ? children : String(children)
-  const [displayText, setDisplayText] = useState(childrenString)
+  const displayText = textByKey.get(contentId) ?? childrenString
   const [editValue, setEditValue] = useState(childrenString)
   const [saving, setSaving] = useState(false)
-  const textareaRef = useRef(null)
-
-  // Get background color matching text color with reduced opacity
-  const getEditBoxBackground = () => {
-    if (textColor.startsWith('#')) {
-      return `${textColor}15` // Hex with 15% opacity
-    } else if (textColor.includes('rgba')) {
-      // For rgba colors, reduce opacity to 0.1
-      return textColor.replace(/rgba\(([^,]+),\s*([^,]+),\s*([^,]+),\s*[\d.]+\)/, 'rgba($1, $2, $3, 0.1)')
-    }
-    return `${textColor}15`
-  }
-
-  // Fetch content from database on mount
+  const [history, setHistory] = useState([])
   useEffect(() => {
-    const fetchContent = async () => {
-      try {
-        const res = await fetch(`${API_URL}/content`)
-        const data = await res.json()
-        if (data.success && Array.isArray(data.content)) {
-          const found = data.content.find(c => c.key === contentId)
-          
-          if (process.env.NODE_ENV !== 'production') {
-            console.log(`EditableText[${contentId}]: Found = ${found ? 'YES' : 'NO'}`)
-          }
-          
-          if (found && found.content) {
-            setDisplayText(found.content)
-            setEditValue(found.content)
-          } else {
-            // No content found in DB, use default from children
-            setDisplayText(childrenString)
-            setEditValue(childrenString)
-          }
-        } else {
-          // API error, use default
-          setDisplayText(childrenString)
-          setEditValue(childrenString)
-        }
-      } catch (error) {
-        console.error('Error fetching content:', error)
-        // Fallback to children string if fetch fails
-        setDisplayText(childrenString)
-        setEditValue(childrenString)
-      }
-    }
-    fetchContent()
-  }, [contentId, childrenString])
+    if (!isOwner || !isEditing) return
+    const controller = new AbortController()
+    const api = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+    setHistory([])
+    fetch(`${api}/content/${encodeURIComponent(contentId)}/history`, {
+      signal: controller.signal, headers: { Authorization: `Bearer ${token}` },
+    }).then(response => response.json()).then(data => {
+      if (!controller.signal.aborted) setHistory(data.history || null)
+    }).catch(() => { if (!controller.signal.aborted) setHistory(null) })
+    return () => controller.abort()
+  }, [isOwner, isEditing, token, contentId])
+  const dialog = useRef(null)
+  const [errorMessage, setErrorMessage] = useState('')
+  useEffect(() => {
+    if (!isOwner || !isEditing) return
+    const node = dialog.current
+    node.showModal()
+    node.querySelector('textarea').focus()
+    return () => node.close()
+  }, [isOwner, isEditing])
+
+  useEffect(loadText, [loadText])
+
+  const startEditing = event => {
+    if (!isOwner) return
+    event.preventDefault()
+    event.stopPropagation()
+    setErrorMessage("")
+    setEditValue(displayText)
+    setIsEditing(true)
+  }
 
   const handleSave = async () => {
     if (editValue === displayText) {
@@ -70,138 +54,69 @@ export default function EditableText({ contentId, children, className = '', acce
     setSaving(true)
     try {
       await updateContent(contentId, editValue)
-      setDisplayText(editValue)
       setIsEditing(false)
     } catch (error) {
-      alert('Failed to save: ' + error.message)
-      setEditValue(displayText) // Revert on error
+      setErrorMessage(error.message || 'Unable to save. Please retry.')
+
     } finally {
       setSaving(false)
     }
   }
 
-  // Auto-resize textarea to fit content
-  const handleTextChange = (e) => {
-    setEditValue(e.target.value)
-    if (textareaRef.current) {
-      textareaRef.current.style.height = 'auto'
-      textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 300) + 'px'
-    }
-  }
-
-  // Adjust height when editing starts
-  useEffect(() => {
-    if (isEditing && textareaRef.current) {
-      setTimeout(() => {
-        textareaRef.current.style.height = 'auto'
-        textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 300) + 'px'
-      }, 0)
-    }
-  }, [isEditing])
-
-  if (isOwner && isEditing) {
-    return (
-      <div className="relative w-full" style={{ 
-        display: 'block', 
-        WebkitTextFillColor: 'unset',
-        backgroundClip: 'unset',
-        WebkitBackgroundClip: 'unset',
-        filter: 'none'
-      }}>
-        <textarea
-          ref={textareaRef}
-          value={editValue}
-          onChange={handleTextChange}
-          className="w-full px-3 py-2 rounded focus:outline-none resize-none"
-          style={{
-            ...dmSans,
-            color: textColor,
-            backgroundColor: getEditBoxBackground(),
-            borderColor: textColor,
-            borderWidth: '1px',
-            minHeight: '60px',
-            maxHeight: '300px',
-            overflow: 'auto',
-            display: 'block',
-            WebkitTextFillColor: 'unset',
-            backgroundClip: 'unset',
-            WebkitBackgroundClip: 'unset',
-            filter: 'none'
-          }}
-          autoFocus
-        />
-        <div className="flex gap-3 mt-4 flex-wrap" style={{ position: 'relative', zIndex: 50, gap: '12px' }}>
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            style={{
-              backgroundColor: textColor,
-              border: `2px solid ${textColor}`,
-              boxShadow: `0 0 12px ${textColor.startsWith('#') ? textColor + '40' : textColor.replace(/[\d.]+\)/, '0.25)')}`,
-              fontSize: '14px',
-              fontWeight: 'bold',
-              color: '#ffffff',
-              padding: '10px 20px',
-              borderRadius: '6px',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-              opacity: saving ? 0.6 : 1,
-              display: 'inline-block',
-              whiteSpace: 'nowrap'
-            }}
-            onMouseEnter={(e) => !saving && (e.target.style.filter = 'brightness(1.2)')}
-            onMouseLeave={(e) => (e.target.style.filter = 'brightness(1)')}
-          >
-            {saving ? 'Saving...' : '✓ Save'}
-          </button>
-          <button
-            onClick={() => {
-              setEditValue(displayText)
-              setIsEditing(false)
-            }}
-            style={{
-              backgroundColor: 'rgba(255,255,255,.08)',
-              border: '2px solid rgba(255,255,255,.25)',
-              boxShadow: '0 0 12px rgba(255,255,255,.08)',
-              fontSize: '14px',
-              fontWeight: 'bold',
-              color: '#ffffff',
-              padding: '10px 20px',
-              borderRadius: '6px',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-              display: 'inline-block',
-              whiteSpace: 'nowrap'
-            }}
-            onMouseEnter={(e) => (e.target.style.backgroundColor = 'rgba(255,255,255,.12)')}
-            onMouseLeave={(e) => (e.target.style.backgroundColor = 'rgba(255,255,255,.08)')}
-          >
-            ✕ Cancel
+  return (
+    <>
+    {isOwner && isEditing && createPortal(
+      <dialog ref={dialog} aria-label="Edit text" style={dmSans}
+        className="m-auto w-[min(92vw,480px)] bg-[#101319] text-white border border-white/20 p-6 rounded-xl backdrop:bg-black/75"
+        onCancel={event => { event.preventDefault(); if (!saving) setIsEditing(false) }}
+        onClick={event => event.stopPropagation()}
+        onKeyDown={event => event.stopPropagation()}>
+        <label className="block text-sm">
+          Edit text
+          <span className="block text-xs text-white/60 mt-1">{contentId}</span>
+          <textarea className="block w-full p-3 my-4 text-base bg-black/40 border border-white/20 rounded focus:outline-cyan-300"
+            rows={5} value={editValue} disabled={saving}
+            onChange={event => { setEditValue(event.target.value); setErrorMessage('') }} />
+        </label>
+        <select aria-label="Load previous text" className="w-full bg-[#171c24] text-sm p-2 mb-4"
+          value="" disabled={saving} onChange={event => {
+            const choice = event.target.value
+            setEditValue(choice === 'default' ? childrenString : history[Number(choice)].text)
+            setErrorMessage('')
+          }}>
+          <option disabled value="">Load a version to preview before saving</option>
+          <option value="default">Original website text</option>
+          {history?.map((entry, i) => (
+            <option key={entry._id || i} value={i}>{new Date(entry.savedAt).toLocaleString()} — {entry.text.slice(0, 45)}</option>
+          ))}
+          {!history && <option disabled>History unavailable</option>}
+        </select>
+        {errorMessage && <p role="alert" className="mb-3 text-sm text-red-300">{errorMessage}</p>}
+        <div className="flex justify-end gap-3 text-sm">
+          <button type="button" disabled={saving} onClick={() => setIsEditing(false)} className="px-4 py-2">Cancel</button>
+          <button type="button" disabled={saving || !editValue.trim()} onClick={handleSave}
+            className="px-5 py-2 font-bold text-black rounded disabled:opacity-50" style={{ backgroundColor: accent }}>
+            {saving ? 'Saving...' : 'Save'}
           </button>
         </div>
-      </div>
-    )
-  }
-
-  const wrapperColor = hasGradient ? 'transparent' : textColor
-
-  return (
+      </dialog>, document.body
+    )}
     <span
-      onClick={() => isOwner && setIsEditing(true)}
+      onClick={startEditing}
       className={`${isOwner ? 'cursor-pointer hover:bg-white/5 px-1 rounded transition-colors' : ''} ${className}`}
       style={{ 
         pointerEvents: 'auto',
-        color: wrapperColor,
+        color: textColor,
         ...style
       }}
-      role="button"
+      role={isOwner ? "button" : undefined}
       tabIndex={isOwner ? 0 : -1}
-      onKeyPress={(e) => {
+      onKeyDown={(e) => {
         if (isOwner && (e.key === 'Enter' || e.key === ' ')) {
-          setIsEditing(true)
+          startEditing(e)
         }
       }}
-      aria-label={`Click to edit ${contentId}`}
+      aria-label={isOwner ? `Click to edit ${contentId}` : undefined}
     >
       {hasGradient ? (
         <span style={{ 
@@ -216,6 +131,7 @@ export default function EditableText({ contentId, children, className = '', acce
         displayText
       )}
     </span>
+    </>
   )
 }
 
