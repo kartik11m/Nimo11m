@@ -9,133 +9,22 @@ const C = {
   cyan:   "#00DFFF",
 };
 
+
 const COLUMNS = [
-  {
-    heading: "Programs",
-    links: ["Summer Camp 2025", "Robotics Bootcamp", "Arduino Workshop", "Advanced Build Lab", "Weekend Sessions"],
-  },
-  {
-    heading: "Company",
-    links: ["About Nimo Labs", "Our Team", "Careers", "Press Kit", "Partners"],
-  },
-  {
-    heading: "Resources",
-    links: ["Student Portal", "Project Gallery", "Blog", "FAQ", "Scholarships"],
-  },
-];
+  {heading:'Programs',links:[
+    ['Training','/training'],['Arduino Workshop','/book?program=arduino'],
+    ['ESP32 Bootcamp','/book?program=esp32'],['Custom Program','/book?program=custom']
+  ]},
+  {heading:'Nimo Labs',links:[
+    ['About us','/about'],['Our robots','/robots'],['Lab setup','/lab-setup'],['Contact us','/contact']
+  ]},
+  {heading:'Explore',links:[
+    ['Events','/events'],['Competitions','/competitions'],['Achievements','/achievement'],['Blog','/blog']
+  ]},
+]
 
-const SOCIAL = [
-  { label: "Instagram",   short: "IG", color: C.pink   },
-  { label: "YouTube",     short: "YT", color: C.orange },
-  { label: "X / Twitter", short: "X",  color: C.cyan   },
-  { label: "LinkedIn",    short: "LI", color: C.purple },
-];
-
-function FooterLink({ label }) {
-  const [hovered, setHovered] = useState(false);
-  return (
-    <a
-      href="#"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className="flex items-center no-underline transition-colors duration-300"
-      style={{
-        fontFamily:    "'Barlow', sans-serif",
-        fontWeight:    300,
-        fontSize:      "13px",
-        letterSpacing: ".03em",
-        gap:           "0.5rem",
-        paddingBottom: "2px",
-        color:         hovered ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.35)",
-        borderBottom:  hovered ? "1px solid rgba(255,98,48,.25)" : "1px solid transparent",
-      }}
-    >
-      {hovered && (
-        <span
-          className="block shrink-0"
-          style={{ width:"10px", height:"1px", background:`linear-gradient(to right,${C.orange},${C.pink})` }}
-        />
-      )}
-      {label}
-    </a>
-  );
-}
-
-function SocialIcon({ item }) {
-  const [hovered, setHovered] = useState(false);
-  return (
-    <a
-      href="#"
-      aria-label={item.label}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className="flex items-center justify-center no-underline transition-all duration-300"
-      style={{
-        width:     "38px",
-        height:    "38px",
-        background: hovered ? `${item.color}18` : "rgba(255,255,255,.03)",
-        border:    `1px solid ${hovered ? item.color + "55" : "rgba(255,255,255,.08)"}`,
-        transform: hovered ? "translateY(-2px)" : "none",
-      }}
-    >
-      <span
-        className="transition-colors duration-300"
-        style={{
-          fontFamily:    "'Barlow Condensed', sans-serif",
-          fontWeight:    400,
-          fontSize:      "8.5px",
-          letterSpacing: ".15em",
-          color:         hovered ? item.color : "rgba(255,255,255,.35)",
-        }}
-      >
-        {item.short}
-      </span>
-    </a>
-  );
-}
-
-function BottomLink({ label, to }) {
-  const [hovered, setHovered] = useState(false);
-  
-  // If it's an internal route, use Link component
-  if (to) {
-    return (
-      <Link
-        to={to}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        className="uppercase no-underline transition-colors duration-300"
-        style={{
-          fontFamily:    "'Barlow Condensed', sans-serif",
-          fontWeight:    400,
-          fontSize:      "9px",
-          letterSpacing: ".3em",
-          color:         hovered ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.25)",
-        }}
-      >
-        {label}
-      </Link>
-    );
-  }
-  
-  // Otherwise, use regular anchor tag
-  return (
-    <a
-      href="#"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className="uppercase no-underline transition-colors duration-300"
-      style={{
-        fontFamily:    "'Barlow Condensed', sans-serif",
-        fontWeight:    400,
-        fontSize:      "9px",
-        letterSpacing: ".3em",
-        color:         hovered ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.25)",
-      }}
-    >
-      {label}
-    </a>
-  );
+function FooterLink({label,to}) {
+  return <Link className="text-sm text-white/70 hover:text-cyan transition-colors" to={to}>{label}</Link>
 }
 
 export default function Footer() {
@@ -163,7 +52,7 @@ export default function Footer() {
     setMessage("");
 
     try {
-      const response = await fetch("/api/subscribe", {
+      const response = await fetch((import.meta.env.VITE_API_URL || 'http://localhost:5000/api') + '/subscribe', {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
@@ -221,17 +110,21 @@ export default function Footer() {
               style={{ fontFamily:"'Bebas Neue',cursive", fontSize:"clamp(5rem,10vw,9rem)",
                 color:"transparent", WebkitTextStroke:"1px rgba(255,255,255,.04)",
                 letterSpacing:"-0.01em", marginBottom:"-1.4rem" }}>
-              2025
+              {new Date().getFullYear()}
             </div>
 
             <div className="flex items-center" style={{ gap:".65rem", marginBottom:"1.25rem" }}>
-              <div className="relative flex items-center justify-center shrink-0 overflow-hidden rounded-lg p-0.5"
-                style={{ width:"44px", height:"44px", background:"rgba(255,98,48,.07)", border:`1px solid ${C.orange}44` }}>
+              <div className="relative flex items-center justify-center shrink-0"
+                style={{ width:"40px", height:"40px", background:"rgba(255,98,48,.07)" }}>
                 <div className="absolute top-0 left-0"
                   style={{ width:"10px", height:"10px", borderTop:`1px solid ${C.orange}`, borderLeft:`1px solid ${C.orange}` }} />
                 <div className="absolute bottom-0 right-0"
                   style={{ width:"10px", height:"10px", borderBottom:"1px solid rgba(139,49,232,.5)", borderRight:"1px solid rgba(139,49,232,.5)" }} />
-                <img src="/nimo_logo.jpeg" alt="Nimo Labs Logo" className="w-full h-full object-cover rounded" />
+                <span style={{ fontFamily:"'Bebas Neue',cursive", fontSize:"16px",
+                  background:`linear-gradient(135deg,${C.orange},${C.pink})`,
+                  WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text" }}>
+                  NL
+                </span>
               </div>
               <div>
                 <span className="block leading-none"
@@ -259,9 +152,7 @@ export default function Footer() {
             <div style={{ height:"1.5px", width:"3.5rem", marginBottom:"1.75rem",
               background:`linear-gradient(to right,${C.orange},${C.pink})` }} />
 
-            <div className="flex" style={{ gap:".5rem" }}>
-              {SOCIAL.map((s) => <SocialIcon key={s.label} item={s} />)}
-            </div>
+            <Link to="/lab-setup/enquire" className="text-sm text-cyan">Plan a robotics lab &rarr;</Link>
           </div>
 
           {/* Link columns */}
@@ -276,7 +167,7 @@ export default function Footer() {
                 <div style={{ height:"1px", width:"2rem", marginBottom:"1.25rem",
                   background:`linear-gradient(to right,${C.orange},transparent)` }} />
                 <nav aria-label={col.heading} className="flex flex-col" style={{ gap:".75rem" }}>
-                  {col.links.map((lbl) => <FooterLink key={lbl} label={lbl} />)}
+                  {col.links.map(([lbl,to]) => <FooterLink key={lbl} label={lbl} to={to} />)}
                 </nav>
               </div>
             ))}
@@ -301,7 +192,7 @@ export default function Footer() {
               Camp updates, project showcases, and early-bird offers.
             </span>
           </div>
-          <form className="flex shrink-0 flex-wrap gap-3" onSubmit={handleSubscribe}>
+          <form id="newsletter" className="flex max-w-full flex-wrap gap-3" onSubmit={handleSubscribe}>
             <div className="flex flex-col">
               <div className="flex">
                 <input
@@ -316,7 +207,7 @@ export default function Footer() {
                   style={{ fontFamily:"'Barlow',sans-serif", fontWeight:300, fontSize:"12px",
                     color:"rgba(255,255,255,.7)", background:"rgba(255,255,255,.04)",
                     border:"1px solid rgba(255,255,255,.1)", borderRight:"none",
-                    padding:"11px 18px", width:"220px", letterSpacing:".03em" }}
+                    padding:"11px 18px", width:"min(220px,45vw)", letterSpacing:".03em" }}
                 />
                 <button
                   type="submit"
@@ -384,7 +275,7 @@ export default function Footer() {
               { label: "Terms of Use", to: "/terms" },
               { label: "Contact", to: "/contact" },
             ].map((item) => (
-              <BottomLink key={item.label} label={item.label} to={item.to} />
+              <FooterLink key={item.label} label={item.label} to={item.to} />
             ))}
           </div>
         </div>
