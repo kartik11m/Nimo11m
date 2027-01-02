@@ -6,7 +6,7 @@ export default function Explore() {
   return (
     <main className="bg-bg text-white overflow-x-hidden">
       <LabSetupPage/>
-      <BlogPage/>
+      <BlogPage embedded />
     </main>
       
   )
