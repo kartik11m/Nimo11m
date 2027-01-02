@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { watchRobotChapter } from './watchRobotChapter'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import AnimatedTextCard from './AnimatedTextCard'
@@ -9,25 +10,8 @@ import { useOwnerAuth } from '../context/OwnerAuthContext'
 gsap.registerPlugin(ScrollTrigger)
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
-const BACKEND_BASE_URL = API_URL.replace(/\/api\/?$/, '')
-const PUBLIC_BASE_URL = import.meta.env.BASE_URL || '/'
-const DEFAULT_VIDEO_URL = `${PUBLIC_BASE_URL}videos/nikki1.mp4`
 
-const normalizeVideoSrc = (src) => {
-  if (!src) return DEFAULT_VIDEO_URL
-  if (src.startsWith('data:') || src.startsWith('http://') || src.startsWith('https://')) {
-    return src
-  }
-  if (src.startsWith('/uploads/')) {
-    return `${BACKEND_BASE_URL}${src}`
-  }
-  if (src.startsWith('/')) {
-    return `${PUBLIC_BASE_URL}${src.slice(1)}`
-  }
-  return src
-}
-
-export default function ScrollVideoSection1() {
+export default function ScrollVideoSection1({ chapterMode = false }) {
   const { isOwner } = useOwnerAuth()
   const sectionRef      = useRef(null)
   const videoRef        = useRef(null)
@@ -41,7 +25,7 @@ export default function ScrollVideoSection1() {
   const [chapterLabel,  setChapterLabel]  = useState('Chapter One')
   const [autoplayEnabled, setAutoplayEnabled] = useState(false)
   const autoplayEnabledRef = useRef(false)
-  const [videoUrl, setVideoUrl] = useState(DEFAULT_VIDEO_URL)
+  const [videoUrl, setVideoUrl] = useState('/videos/nikki1.mp4')
   const [videoKey] = useState('section-1')
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)').matches : false)
 
@@ -56,11 +40,8 @@ export default function ScrollVideoSection1() {
         const data = await res.json()
         if (data.success && data.videos && data.videos.length > 0) {
           const video = data.videos[0]
-          if (video?.src) {
-            setVideoUrl(normalizeVideoSrc(video.src))
-          } else {
-            console.warn('Fetch returned video metadata without src; keeping default video URL.')
-          }
+          // Use base64 src data directly
+          setVideoUrl(video.src)
         }
       } catch (error) {
         console.error('Error fetching video:', error)
@@ -70,13 +51,12 @@ export default function ScrollVideoSection1() {
   }, [videoKey])
 
   const handleVideoUploadSuccess = (video) => {
-    const normalizedSrc = normalizeVideoSrc(video.src)
-    setVideoUrl(normalizedSrc)
+    // Use base64 src data from uploaded video
+    setVideoUrl(video.src)
+    // Reset video player
     if (videoRef.current) {
-      videoRef.current.pause()
-      videoRef.current.src = normalizedSrc
+      videoRef.current.src = video.src
       videoRef.current.load()
-      videoRef.current.play().catch(() => {})
     }
   }
 
@@ -98,6 +78,10 @@ export default function ScrollVideoSection1() {
     const handleLoadedMetadata = () => {
       videoDuration.current = video.duration || 1
       video.currentTime = 0
+      // Video swap can change layout height below this section — recalc
+      // all ScrollTrigger start/end + pin positions so later sections
+      // don't overlap or jump while scrolling.
+      if (!chapterMode) ScrollTrigger.refresh()
     }
 
     video.addEventListener('loadedmetadata', handleLoadedMetadata)
@@ -106,7 +90,7 @@ export default function ScrollVideoSection1() {
     return () => {
       video.removeEventListener('loadedmetadata', handleLoadedMetadata)
     }
-  }, [videoUrl, isMobile])
+  }, [videoUrl, isMobile, chapterMode])
 
   useEffect(() => {
     const mediaQuery = window.matchMedia('(max-width: 767px)')
@@ -126,7 +110,7 @@ export default function ScrollVideoSection1() {
     }
   }, [])
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const cards = isMobile ? [cardRefs.current[0]] : cardRefs.current
 
     // ── Build GSAP timeline ──────────────────────────────────────
@@ -175,46 +159,27 @@ export default function ScrollVideoSection1() {
       }
     })
 
-    // ── ScrollTrigger ────────────────────────────────────────────
-    //
-    // • pin:true  — keeps the section stuck to the viewport
-    // • end:+=5000 — 5 000 px of scroll drives the whole experience
-    // • scrub:1.2  — playhead lags slightly for a cinematic feel
-    //
-    const st = ScrollTrigger.create({
-      trigger: sectionRef.current,
-      start: 'top top',
-      end: isMobile ? '+=1400' : '+=2000',
-      scrub: 1.2,
-      pin: true,
-      pinType: 'fixed',
-      pinSpacing: true,
-      anticipatePin: 1,
-      refreshPriority: 3,
-      // Ensure pinned section sits above later sections while active
-      onToggle(self) {
-        if (sectionRef.current) sectionRef.current.style.zIndex = self.isActive ? '100' : '0'
-      },
-      onUpdate(self) {
-        tl.progress(self.progress)
+    // Only the homepage uses GSAP pinning.
+    const update = progress => {
+      tl.progress(progress)
 
-        const clipProgress = Math.min(Math.max(self.progress, 0), 1)
-        videoTargetTime.current = clipProgress * videoDuration.current
-
-        const newChapter = Math.min(
-          Math.floor(self.progress * sections.length),
-          sections.length - 1,
-        )
-
-        setActiveChapter((current) => current === newChapter ? current : newChapter)
-        setChapterLabel(sections[newChapter]?.chapter || `Chapter ${newChapter + 1}`)
-      },
-    })
-
-    ScrollTrigger.sort()
-    const refreshId = requestAnimationFrame(() => {
-      ScrollTrigger.refresh()
-    })
+      const clipProgress = Math.min(Math.max(progress, 0), 1)
+      videoTargetTime.current = clipProgress * videoDuration.current
+    }
+    const stop = chapterMode
+      ? watchRobotChapter(sectionRef.current, update)
+      : (() => {
+          const trigger = ScrollTrigger.create({
+            trigger: sectionRef.current,
+            start: 'top top',
+            end: isMobile ? '+=1400' : '+=2000',
+            scrub: 1.2,
+            pin: true,
+            anticipatePin: 1,
+            onUpdate: self => update(self.progress),
+          })
+          return () => trigger.kill()
+        })()
 
     const animateVideo = () => {
       const video = videoRef.current
@@ -235,14 +200,15 @@ export default function ScrollVideoSection1() {
 
     return () => {
       cancelAnimationFrame(videoFrame.current)
-      cancelAnimationFrame(refreshId)
-      st.kill()
+      stop()
       tl.kill()
     }
-  }, [isMobile, videoUrl])
+  }, [isMobile, videoUrl, chapterMode])
 
+  const Track = chapterMode ? 'div' : Fragment
   return (
     <>
+      <Track {...(chapterMode ? { className: "robot-film-track" } : {})}>
       <section
         ref={sectionRef}
         className="relative min-h-screen flex flex-col md:flex-row overflow-hidden"
@@ -251,18 +217,13 @@ export default function ScrollVideoSection1() {
         {!isMobile && (
           <div className="relative w-full md:w-[55%] h-[50vh] md:h-full flex-shrink-0 overflow-hidden">
             <video
-              key={`desktop-video-${videoUrl}`}
+              key="desktop-video"
               ref={videoRef}
               className="absolute inset-0 h-full w-full object-contain"
               src={videoUrl}
               muted
-              controls
-              loop
-              autoPlay
               playsInline
               preload="auto"
-              onLoadedData={() => console.log('Video loaded:', videoUrl)}
-              onError={(event) => console.error('Video load error:', videoUrl, event)}
             />
 
             {/* Gradient vignette — fades canvas edges into the bg */}
@@ -317,18 +278,13 @@ export default function ScrollVideoSection1() {
         <div className="w-full flex flex-col">
 <div className="w-full h-[44vh] sm:h-[48vh] overflow-hidden relative">
           <video
-            key={`mobile-video-${videoUrl}`}
+            key="mobile-video"
             ref={videoRef}
             className="absolute inset-0 h-full w-full "
             src={videoUrl}
             muted
-            controls
-            loop
-            autoPlay
             playsInline
             preload="auto"
-            onLoadedData={() => console.log('Video loaded:', videoUrl)}
-            onError={(event) => console.error('Video load error:', videoUrl, event)}
           />
           </div>
 
@@ -360,6 +316,7 @@ export default function ScrollVideoSection1() {
         </div>
       )}
     </section>
+    </Track>
 
     {isMobile ? (
       <div className="bg-[#020203] px-4 py-12">
