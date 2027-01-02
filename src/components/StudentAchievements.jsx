@@ -1,7 +1,11 @@
+import ProgramHeading from './ProgramHeading'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
+import { Link } from 'react-router-dom'
+import { localPhoto, useSectionSize } from './Highlights'
+import './Makers.css'
 
-const bebasNeue = { fontFamily: "'Bebas Neue', cursive" }
+const bebasNeue = { fontFamily: "'Bebas Neue', Impact, sans-serif" }
 const barlowCond = { fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 300 }
 const barlow     = { fontFamily: "'Barlow', sans-serif", fontWeight: 300 }
 const syne      = { fontFamily: "'Syne', sans-serif" }
@@ -17,83 +21,50 @@ const C = {
 }
 
 // ── Data ─────────────────────────────────────────────────────────
-
-const stats = [
-  { end: 6200, suffix: '+', label: 'Students Trained',   color: '#FF6B35', rgb: '255,107,53'  },
-  { end: 340,  suffix: '+', label: 'Robots Built',        color: '#00F5FF', rgb: '0,245,255'   },
-  { end: 48,   suffix: '',  label: 'Competition Wins',    color: '#A855F7', rgb: '168,85,247'  },
-  { end: 100,  suffix: '%', label: 'Certification Rate',  color: '#FF006E', rgb: '255,0,110'   },
-]
-
 const typeMap = {
-  competition:   { label: 'Competition Win',     color: '#FF6B35', rgb: '255,107,53',  icon: '🏆' },
-  project:       { label: 'Project Showcase',    color: '#A855F7', rgb: '168,85,247',  icon: '🤖' },
-  certification: { label: 'Certification',       color: '#00F5FF', rgb: '0,245,255',   icon: '🎓' },
-  special:       { label: 'Special Recognition', color: '#FF006E', rgb: '255,0,110',   icon: '⭐' },
+  competition:   { label: 'Competition Win',     color: '#FF6B35', rgb: '255,107,53',  icon: String.fromCodePoint(9733) },
+  project:       { label: 'Project Showcase',    color: '#A855F7', rgb: '168,85,247',  icon: String.fromCodePoint(9881) },
+  certification: { label: 'Certification',       color: '#00F5FF', rgb: '0,245,255',   icon: String.fromCodePoint(10003) },
+  special:       { label: 'Special Recognition', color: '#FF006E', rgb: '255,0,110',   icon: String.fromCodePoint(10022) },
 }
 
 const levelColor = { Beginner: '#00F5FF', Intermediate: '#FF6B35', Advanced: '#A855F7' }
 
-const fallbackAchievements = [
-  {
-    id: 0, initial: 'AS', student: 'Arjun Sharma', city: 'Bhopal',
-    robot: 'AutoPilot V3', type: 'competition',
-    title: '1st Place — National Robotics Championship',
-    subtitle: 'Autonomous Navigation Category · New Delhi 2025',
-    quote: "Nimo Labs gave me the tools and confidence to compete at a national level. The ROS2 curriculum was a complete game-changer.",
-    tags: ['ROS2', 'SLAM', 'Computer Vision'], level: 'Advanced', date: 'Mar 2025',
-  },
-  {
-    id: 1, initial: 'PM', student: 'Priya Mehta', city: 'Indore',
-    robot: 'AgroBot 2.0', type: 'project',
-    title: 'Best Innovation — Bhopal Science Expo',
-    subtitle: 'Smart agriculture monitoring system using ESP32',
-    quote: "I built something I never thought possible. The IoT training completely changed how I see engineering.",
-    tags: ['ESP32', 'IoT', 'Sensors'], level: 'Intermediate', date: 'Feb 2025',
-  },
-  {
-    id: 2, initial: 'RV', student: 'Rahul Verma', city: 'Bhopal',
-    robot: 'LineTracer X', type: 'certification',
-    title: 'Advanced ROS2 Certification — Top of Batch',
-    subtitle: 'Scored 98% — Highest in entire Batch 14 cohort',
-    quote: "The structured curriculum made complex topics feel approachable. Every module built perfectly on the last.",
-    tags: ['ROS2', 'Python', 'Navigation'], level: 'Advanced', date: 'Jan 2025',
-  },
-  {
-    id: 3, initial: 'SP', student: 'Sneha Patel', city: 'Bhopal',
-    robot: 'MediBot', type: 'special',
-    title: 'Youngest Project Lead — Age 13',
-    subtitle: 'Led a team of 4 to build a hospital assistance robot',
-    quote: "Age is just a number. With the right guidance and the right team, anything is possible.",
-    tags: ['Arduino', 'Leadership', 'Innovation'], level: 'Beginner', date: 'Dec 2024',
-  },
-]
 
 const marqueeItems = [
-  { icon: '🏆', text: 'Arjun S. — National Robotics Champion 2025'        },
-  { icon: '🎓', text: 'Batch 14 — 100% Certification Rate'                },
-  { icon: '🤖', text: 'Priya M. — Best Innovation Award, Science Expo'    },
-  { icon: '⭐', text: 'Sneha P. — Youngest Project Lead, Age 13'          },
-  { icon: '🏆', text: 'Robowar Finals — 2nd Place, MP State Level'         },
-  { icon: '🎓', text: 'ROS2 Advanced — 8 New Certifications, March 2025'  },
-  { icon: '🤖', text: 'Rahul V. — Top Scorer, Batch 14 Cohort'            },
-  { icon: '⭐', text: '6,200+ Students Trained Across MP Region'           },
+  { icon: '⭐', text: '6,200+ Students Trained Across MP Region' },
+  { icon: '🏆', text: 'Arjun S. — National Robotics Champion 2025' },
+  { icon: '🎓', text: 'Batch 14 — 100% Certification Rate' },
+  { icon: '🤖', text: 'Priya M. — Best Innovation Award, Science Expo' },
+  { icon: '⚡', text: 'Sneha P. — Youngest Project Lead, Age 13' },
+  { icon: '🥈', text: 'Robowar Finals — 2nd Place, MP State Level' },
+  { icon: '📜', text: 'ROS2 Advanced — 8 New Certifications, March 2025' },
+  { icon: '🎯', text: 'Rahul V. — Top Scorer, Batch 14 Cohort' },
 ]
 
-const stars = [
-  { initial: 'AS', name: 'Arjun S.',  city: 'Bhopal',    spec: 'ROS2 & Autonomy',      color: '#A855F7' },
-  { initial: 'PM', name: 'Priya M.',  city: 'Indore',    spec: 'IoT & ESP32',           color: '#FF6B35' },
-  { initial: 'RV', name: 'Rahul V.',  city: 'Bhopal',    spec: 'Python & AI',           color: '#00F5FF' },
-  { initial: 'SP', name: 'Sneha P.',  city: 'Bhopal',    spec: 'Arduino & Innovation',  color: '#FF006E' },
-  { initial: 'KT', name: 'Karan T.',  city: 'Jabalpur',  spec: 'PCB Design',            color: '#FF6B35' },
-  { initial: 'AR', name: 'Aisha R.',  city: 'Bhopal',    spec: 'Computer Vision',       color: '#A855F7' },
+const photos = [
+  localPhoto('9.17.25 PM','Award presentation'),
+  localPhoto('9.17.27 PM','Student recognition'),
+  localPhoto('9.17.30 PM','Celebrating with the team'),
 ]
 
-// ── Counter hook ─────────────────────────────────────────────────
+function story(data,index) {
+  const student=data.student || data.name || data.built || 'Student team'
+  return {
+    ...data, id:index, student,
+    initial:data.initial || data.init || student.split(' ').map(word=>word[0]).join('').slice(0,2).toUpperCase(),
+    type:Object.hasOwn(typeMap,data.type)?data.type:'special',
+    title:data.title || data.headline || data.project || data.robot || student,
+    subtitle:data.subtitle || data.sub || data.desc,
+    robot:data.robot || data.project,
+    tags:Array.isArray(data.tags)?data.tags:(data.tag?[data.tag]:[])
+  }
+}
 function useCounter(end, duration = 2200, active = false) {
   const [count, setCount] = useState(0)
   useEffect(() => {
     if (!active) return
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){setCount(end);return}
     let raf
     const t0 = performance.now()
     const tick = (now) => {
@@ -124,7 +95,7 @@ function StatBox({ end, suffix, label, color, rgb, active }) {
       <div className="leading-none mb-1" style={{ ...bebasNeue, fontSize: 'clamp(2rem,4vw,3rem)', color }}>
         {count.toLocaleString()}{suffix}
       </div>
-      <div className="text-[8px] font-bold tracking-[.35em] uppercase text-[#F0EAD6]/35" style={syne}>
+      <div className="text-[10px] font-bold tracking-[.35em] uppercase text-white/70" style={syne}>
         {label}
       </div>
 
@@ -162,6 +133,7 @@ function useTilt(accentRgb, strength = 16) {
   }, [])
 
   const onMove = useCallback((e) => {
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const r = shellRef.current?.getBoundingClientRect(); if (!r) return
     const x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height
     st.current.tRY = (x-.5)*strength; st.current.tRX = (.5-y)*(strength*.75)
@@ -172,6 +144,7 @@ function useTilt(accentRgb, strength = 16) {
   }, [accentRgb, strength])
 
   const onEnter = useCallback(() => {
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches) return
     st.current.on = true
     if (cardRef.current) cardRef.current.style.transition = 'none'
     setHovered(true); setGlowOn(true)
@@ -238,15 +211,15 @@ function FeaturedCard({ ach, visible }) {
 
             {/* Type pill + date */}
             <div className="flex items-center justify-between mb-6">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 border text-[8px] font-bold tracking-[.32em] uppercase"
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 border text-[10px] font-bold tracking-[.32em] uppercase"
                 style={{ ...syne, background:`rgba(${tm.rgb},.1)`, borderColor:`rgba(${tm.rgb},.28)`, color:tm.color }}>
                 <span>{tm.icon}</span>{tm.label}
               </div>
-              <span className="text-[8px] font-bold tracking-[.32em] uppercase text-[#F0EAD6]/30" style={syne}>{ach.date}</span>
+              <span className="text-[10px] font-bold tracking-[.32em] uppercase text-[#F0EAD6]/30" style={syne}>{ach.date}</span>
             </div>
 
             {/* Student avatar + name */}
-            <div className="flex items-center gap-4 mb-5">
+            <div className="flex items-center flex-wrap gap-4 mb-5">
               <div className="flex-shrink-0 w-14 h-14 rounded-full flex items-center justify-center font-bold text-lg relative"
                 style={{ ...syne, background:`rgba(${tm.rgb},.12)`, border:`1px solid rgba(${tm.rgb},.3)`, color:tm.color,
                   boxShadow:`0 0 24px rgba(${tm.rgb},.25)` }}>
@@ -257,10 +230,10 @@ function FeaturedCard({ ach, visible }) {
               </div>
               <div>
                 <div className="text-[15px] font-bold tracking-[.04em] text-[#F0EAD6]" style={syne}>{ach.student}</div>
-                <div className="text-[10px] font-light text-[#F0EAD6]/40 mt-0.5" style={dmSans}>{ach.city} · {ach.robot}</div>
+                <div className="text-[10px] font-light text-[#F0EAD6]/40 mt-0.5" style={dmSans}>{[ach.city,ach.robot].filter(Boolean).join(' / ')}</div>
               </div>
               {/* Level badge */}
-              <div className="ml-auto flex-shrink-0 px-2.5 py-1 border text-[8px] font-bold tracking-[.28em] uppercase"
+              <div hidden={!ach.level} className="ml-auto flex-shrink-0 px-2.5 py-1 border text-[10px] font-bold tracking-[.28em] uppercase"
                 style={{ ...syne, borderColor:`${levelColor[ach.level]}44`, color:levelColor[ach.level], background:`rgba(${tm.rgb},.06)` }}>
                 {ach.level}
               </div>
@@ -271,23 +244,23 @@ function FeaturedCard({ ach, visible }) {
               ...bebasNeue, fontSize:'clamp(1.6rem,3vw,2.4rem)',
               color: hovered ? tm.color : '#F0EAD6', transition:'color .3s ease',
             }}>{ach.title}</h3>
-            <div className="text-[9px] font-bold tracking-[.3em] uppercase text-[#F0EAD6]/35 mb-5" style={syne}>
+            <div className="text-[9px] font-bold tracking-[.3em] uppercase text-white/70 mb-5" style={syne}>
               {ach.subtitle}
             </div>
 
             {/* Divider */}
             <div className="h-px mb-5" style={{ background:`linear-gradient(90deg,${tm.color}44,transparent)` }} />
 
-            {/* Quote */}
+            {ach.photo && <img loading="lazy" className="maker-photo" src={ach.photo} alt={ach.title}/>}
             <p className="text-[13px] font-light leading-[1.8] text-[#F0EAD6]/60 italic flex-1" style={dmSans}>
-              "{ach.quote}"
+              {ach.quote && <q>{ach.quote}</q>}
             </p>
 
             {/* Tags */}
             <div className="flex flex-wrap gap-2 mt-5">
               {ach.tags.map(tag => (
                 <span key={tag} className="px-2.5 py-1 text-[9px] font-bold tracking-[.22em] uppercase"
-                  style={{ ...syne, background:`rgba(${tm.rgb},.08)`, border:`1px solid rgba(${tm.rgb},.2)`, color:`rgba(${tm.rgb===tm.rgb?tm.color:tm.color},0.8)` }}>
+                  style={{ ...syne, background:`rgba(${tm.rgb},.08)`, border:`1px solid rgba(${tm.rgb},.2)`, color:tm.color }}>
                   {tag}
                 </span>
               ))}
@@ -307,7 +280,7 @@ function SmallCard({ ach, isActive, onClick }) {
 
   return (
     <div ref={shellRef} style={{ perspective:'900px', cursor:'pointer' }}
-      onMouseMove={onMove} onMouseEnter={onEnter} onMouseLeave={onLeave} onClick={onClick}>
+      onMouseMove={onMove} onMouseEnter={onEnter} onMouseLeave={onLeave} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onClick()}}} onClick={onClick}>
       <div ref={cardRef} style={{ transformStyle:'preserve-3d', willChange:'transform' }}>
 
         {/* Glow layer */}
@@ -342,7 +315,7 @@ function SmallCard({ ach, isActive, onClick }) {
             </div>
             <div className="min-w-0 flex-1">
               {/* Type */}
-              <div className="text-[7px] font-bold tracking-[.32em] uppercase mb-1 transition-colors duration-300"
+              <div className="text-[10px] font-bold tracking-[.32em] uppercase mb-1 transition-colors duration-300"
                 style={{ ...syne, color: lit ? tm.color : 'rgba(240,234,214,.3)' }}>
                 {tm.label}
               </div>
@@ -351,12 +324,12 @@ function SmallCard({ ach, isActive, onClick }) {
                 style={{ ...syne, color: lit ? tm.color : '#F0EAD6', fontSize:13 }}>
                 {ach.student}
               </div>
-              <div className="text-[11px] font-light leading-[1.5] text-[#F0EAD6]/45 line-clamp-2" style={dmSans}>
+              <div className="text-[11px] font-light leading-[1.5] text-white/75 line-clamp-2" style={dmSans}>
                 {ach.title}
               </div>
             </div>
             {/* Date */}
-            <div className="flex-shrink-0 text-[8px] font-bold tracking-[.22em] uppercase text-[#F0EAD6]/25 mt-0.5" style={syne}>
+            <div className="flex-shrink-0 text-[10px] font-bold tracking-[.22em] uppercase text-[#F0EAD6]/25 mt-0.5" style={syne}>
               {ach.date}
             </div>
           </div>
@@ -364,8 +337,8 @@ function SmallCard({ ach, isActive, onClick }) {
           {/* "Make featured" hint */}
           {!isActive && (
             <div className="mt-3 pt-2.5 border-t border-white/[.05] flex items-center justify-between">
-              <span className="text-[7px] font-bold tracking-[.28em] uppercase text-[#F0EAD6]/20" style={syne}>
-                Click to feature
+              <span className="text-[10px] font-bold tracking-[.28em] uppercase text-white/65" style={syne}>
+                View story
               </span>
               <span className="text-[10px]" style={{ color:`rgba(${tm.rgb},.4)`, opacity: hovered?1:0, transition:'opacity .3s' }}>→</span>
             </div>
@@ -373,7 +346,7 @@ function SmallCard({ ach, isActive, onClick }) {
           {isActive && (
             <div className="mt-3 pt-2.5 border-t border-white/[.05] flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background:tm.color }} />
-              <span className="text-[7px] font-bold tracking-[.28em] uppercase" style={{ ...syne, color:tm.color }}>
+              <span className="text-[10px] font-bold tracking-[.28em] uppercase" style={{ ...syne, color:tm.color }}>
                 Currently Featured
               </span>
             </div>
@@ -403,7 +376,7 @@ function StarChip({ s }) {
       </div>
       <div>
         <div className="text-[12px] font-bold text-[#F0EAD6]" style={syne}>{s.name}</div>
-        <div className="text-[9px] text-[#F0EAD6]/35 font-light" style={dmSans}>{s.spec}</div>
+        <div className="text-[9px] text-white/70 font-light" style={dmSans}>{s.spec}</div>
       </div>
       <div className="ml-2 flex-shrink-0">
         <span className="w-1.5 h-1.5 rounded-full block" style={{ background:s.color }} />
@@ -413,92 +386,69 @@ function StarChip({ s }) {
 }
 
 // ── Main section ──────────────────────────────────────────────────
+
 export default function StudentAchievements() {
-  const { getCards } = useOwnerAuth()
-  const [featuredIdx, setFeaturedIdx] = useState(0)
-  const [statsOn,     setStatsOn]     = useState(false)
-  const [changing,    setChanging]    = useState(false)
-  const [achievementData, setAchievementData] = useState(fallbackAchievements)
-  const [loadingAchievements, setLoadingAchievements] = useState(true)
-  const sectionRef = useRef(null)
+  const {getCards}=useOwnerAuth()
+  const sectionRef=useSectionSize()
+  const focusRef=useRef(null)
+  const dialog=useRef(null)
+  const [featuredIdx,setFeaturedIdx]=useState(0)
+  const [statsOn,setStatsOn]=useState(false)
+  const [data,setData]=useState({achievement:[],photo:[],star:[],robot:[]})
+  const [slide,setSlide]=useState(0)
 
-  // Trigger counter when section enters viewport
-  useEffect(() => {
-    const el = sectionRef.current; if (!el) return
-    const obs = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setStatsOn(true) },
-      { threshold: 0.15 }
-    )
-    obs.observe(el)
-    return () => obs.disconnect()
-  }, [])
+  useEffect(()=>{
+    const observer=new IntersectionObserver(([entry])=>{
+      if(entry.isIntersecting){setStatsOn(true);observer.disconnect()}
+    })
+    observer.observe(sectionRef.current)
+    return ()=>observer.disconnect()
+  },[sectionRef])
 
-  useEffect(() => {
-    let active = true
-
-    const loadAchievements = async () => {
+  useEffect(()=>{
+    let live=true
+    async function read(key) {
       try {
-        const cards = await getCards('achievement', 'achievements')
-        const mapped = (cards || [])
-          .filter((card) => card?.data)
-          .map((card, index) => {
-            const data = card.data || {}
-            const initials = data.initial || (data.student ? data.student.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase() : 'ST')
-            return {
-              id: card._id || index,
-              initial: initials,
-              student: data.student || data.name || 'Student',
-              city: data.city || 'Bhopal',
-              robot: data.robot || data.project || 'Project',
-              type: data.type || 'competition',
-              title: data.title || data.headline || 'Achievement',
-              subtitle: data.subtitle || data.sub || 'Student achievement',
-              quote: data.quote || 'A student success story.',
-              tags: Array.isArray(data.tags) ? data.tags : (data.tag ? [data.tag] : []),
-              level: data.level || 'Intermediate',
-              date: data.date || 'Recently updated',
-            }
-          })
-
-        if (active && mapped.length > 0) {
-          setAchievementData(mapped)
-          setFeaturedIdx(0)
-        }
-      } catch (error) {
-        console.error('Error loading achievements preview:', error)
-      } finally {
-        if (active) setLoadingAchievements(false)
-      }
+        const cards=await getCards(key,'achievements')
+        return [key,cards.map(c=>c.data).filter(d=>key==='photo'?d?.src:d?.name||d?.student||d?.title||d?.headline)]
+      } catch {return [key,[]]}
     }
+    Promise.all(['achievement','photo','star','robot'].map(read)).then(entries=>{
+      if(live) setData(Object.fromEntries(entries))
+    })
+    return ()=>{live=false}
+  },[getCards])
 
-    loadAchievements()
-    return () => { active = false }
-  }, [getCards])
-
-  const handleSwap = (idx) => {
-    if (idx === featuredIdx) return
-    setChanging(true)
-    setTimeout(() => { setFeaturedIdx(idx); setChanging(false) }, 320)
+  const gallery=data.photo.length?data.photo:photos
+  const records=[...data.achievement,...data.robot.map(r=>({...r,type:'project',title:r.name,name:r.built || 'Student team',tags:r.specs}))]
+  const achievements=(records.length?records:gallery.map((p,i)=>({
+    student:'Student gallery',initial:String(i+1).padStart(2,'0'),title:p.label || 'Student achievements',
+    photo:p.src,type:'special'
+  }))).map(story)
+  const current=featuredIdx%achievements.length
+  const featured=achievements[current]
+  const others=Array.from({length:Math.min(3,achievements.length-1)},(_,i)=>{
+    const index=(current+i+1)%achievements.length
+    return {...achievements[index],index}
+  })
+  const stars=data.star.map(s=>({...s,initial:s.init || s.name?.[0],color:s.color || C.purple}))
+  const previewStats=[
+    [data.achievement.length,'Achievements',C.orange,'255,98,48'],
+    [data.robot.length,'Featured projects',C.cyan,'0,223,255'],
+    [data.star.length,'Rising stars',C.purple,'139,49,232'],
+    [gallery.length,'Gallery photos',C.pink,'224,53,122']
+  ].filter(([end])=>end).map(([end,label,color,rgb])=>({end,label,color,rgb,suffix:''}))
+  function handleSwap(index) {
+    setFeaturedIdx(index)
+    if(window.innerWidth<1024) focusRef.current.scrollIntoView({block:'nearest'})
   }
-
-  const achievements = achievementData.length > 0 ? achievementData : fallbackAchievements
-  const featured = achievements[featuredIdx] || achievements[0]
-  const others = achievements
-    .map((ach, index) => ({ ...ach, index }))
-    .filter((ach) => ach.index !== featuredIdx)
-
-  const previewStats = [
-    { end: Math.max(6200, achievements.length * 1200), suffix: '+', label: 'Students Trained', color: '#FF6B35', rgb: '255,107,53' },
-    { end: Math.max(340, achievements.length * 80), suffix: '+', label: 'Robots Built', color: '#00F5FF', rgb: '0,245,255' },
-    { end: Math.max(48, achievements.length * 10), suffix: '', label: 'Competition Wins', color: '#A855F7', rgb: '168,85,247' },
-    { end: 100, suffix: '%', label: 'Certification Rate', color: '#FF006E', rgb: '255,0,110' },
-  ]
-
+  const photo=gallery[slide%gallery.length]
+  const move=delta=>setSlide(i=>(i+delta+gallery.length)%gallery.length)
   return (
     <section
       ref={sectionRef}
-      id="home-achievements"
-      className="relative overflow-hidden px-12 py-[80px] bg-[#050508]"
+      aria-label="Student achievements"
+      className="makers relative overflow-hidden px-[6%] py-[72px] bg-[#050508]"
     >
       {/* ── Atmosphere ──────────────────────────────────────── */}
       <div className="absolute -top-[100px] -right-[60px] w-[500px] h-[400px] rounded-full pointer-events-none"
@@ -519,59 +469,7 @@ export default function StudentAchievements() {
 
         {/* ── Section header ──────────────────────────────── */}
         <div className="mb-12 max-w-2xl">
-          {/* Label badge — mirrors cc-label from AnimatedTextCard */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-[7px] mb-6"
-            style={{
-              background: `rgba(${parseInt(C.orange.slice(1,3),16)},${parseInt(C.orange.slice(3,5),16)},${parseInt(C.orange.slice(5,7),16)},.07)`,
-              border: `1px solid rgba(${parseInt(C.orange.slice(1,3),16)},${parseInt(C.orange.slice(3,5),16)},${parseInt(C.orange.slice(5,7),16)},.25)`,
-            }}>
-            <span className="w-1.5 h-1.5 rounded-full animate-pulse"
-              style={{ background: C.orange }} />
-            <span style={{
-              ...barlowCond,
-              fontWeight: 400,
-              fontSize: "9px",
-              letterSpacing: ".42em",
-              textTransform: "uppercase",
-              color: C.orange,
-            }}>
-              Hall of Makers
-            </span>
-          </div>
-
-          {/* Title — ghost outline top line + gradient fill bottom */}
-          <div className="mb-5">
-            <span className="block leading-[.88]"
-              style={{
-                ...bebasNeue,
-                fontSize: "clamp(42px,7vw,76px)",
-                letterSpacing: ".025em",
-                color: "transparent",
-                WebkitTextStroke: "1px rgba(255,255,255,.32)",
-              }}>
-              STUDENT
-            </span>
-            <span className="block leading-[.88]"
-              style={{
-                ...bebasNeue,
-                fontSize: "clamp(42px,7vw,76px)",
-                letterSpacing: ".025em",
-                background: `linear-gradient(90deg,${C.orange},${C.pink})`,
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundClip: "text",
-                filter: "drop-shadow(0 0 28px rgba(255,98,48,.28))",
-              }}>
-              ACHIEVEMENTS
-            </span>
-          </div>
-
-          {/* Gradient rule — identical to card-rule in AnimatedTextCard */}
-          <div className="w-14 mb-6"
-            style={{
-              height: "1.5px",
-              background: `linear-gradient(to right,${C.orange},${C.pink},transparent)`,
-            }} />
+          <ProgramHeading contentKey="home.achievements" tone="pink" badge="Hall of Makers" first="Student" second="Achievements" />
 
           {/* Body copy — Barlow light, white/45 */}
           <p className="leading-[1.85] max-w-[420px] mb-5"
@@ -581,68 +479,49 @@ export default function StudentAchievements() {
               color: "rgba(255,255,255,.45)",
               letterSpacing: ".02em",
             }}>
-            Real students, real robots, real results. Every achievement here was built
-            with curiosity, code, and a lot of late-night debugging.
+            Explore student projects, team milestones and recognition from robotics events.
           </p>
         </div>
 
-        {/* ── Animated stat counters ──────────────────────── */}
-        <div className="flex gap-4 flex-wrap mb-12">
-          {previewStats.map(s => (
-            <StatBox key={s.label} {...s} active={statsOn} />
-          ))}
+        <div className="maker-tools">
+          <button onClick={()=>{setSlide(records.length?0:current);dialog.current.showModal()}}>View photo gallery &#8599;</button>
+          {achievements.length>1 && <div>
+            <button aria-label="Previous achievement" onClick={()=>handleSwap((current+achievements.length-1)%achievements.length)}>&larr;</button>
+            <span>{current+1} / {achievements.length}</span>
+            <button aria-label="Next achievement" onClick={()=>handleSwap((current+1)%achievements.length)}>&rarr;</button>
+          </div>}
         </div>
-
-        {/* ── Main grid: featured + small stack ───────────── */}
+        <dialog className="maker-view" ref={dialog} aria-label="Student gallery" onKeyDown={e=>{
+          if(e.key==='ArrowLeft') move(-1)
+          if(e.key==='ArrowRight') move(1)
+        }}>
+          <button onClick={()=>dialog.current.close()}>Close &times;</button>
+          <img loading="lazy" src={photo.src} alt={photo.label || 'Student gallery'}/>
+          <div className="maker-tools">
+            <button aria-label="Previous photo" onClick={()=>move(-1)}>&larr;</button>
+            <span aria-live="polite">{photo.label}</span>
+            <button aria-label="Next photo" onClick={()=>move(1)}>&rarr;</button>
+          </div>
+        </dialog>
+        <div className="flex gap-4 flex-wrap mb-8">
+          {previewStats.map(s=><StatBox key={s.label} {...s} active={statsOn}/>)}
+        </div>
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-5 mb-5 items-start">
-
-          {/* Featured card */}
-          <div className="self-start" style={{ minHeight: 540 }}>
-            {!loadingAchievements && featured ? (
-              <FeaturedCard ach={featured} visible={!changing} />
-            ) : (
-              <div className="h-full flex items-center justify-center rounded border border-white/[.08] bg-white/[.02] text-[#F0EAD6]/40" style={{ minHeight: 540 }}>
-                Loading achievements…
-              </div>
-            )}
+          <div ref={focusRef} className="scroll-mt-24 min-w-0" aria-live="polite">
+            <FeaturedCard key={current} ach={featured} visible/>
           </div>
-
-          {/* Small cards stack */}
-          <div className="flex flex-col gap-4">
-            {/* Label */}
-            <div className="flex items-center gap-3">
-              <span className="text-[8px] font-bold tracking-[.4em] uppercase text-[#F0EAD6]/28" style={syne}>
-                More Achievements
-              </span>
-              <div className="flex-1 h-px bg-white/[.06]" />
-            </div>
-
-            {others.map(ach => (
-              <SmallCard
-                key={ach.id}
-                ach={ach}
-                isActive={ach.index === featuredIdx}
-                onClick={() => handleSwap(ach.index)}
-              />
-            ))}
-
-            {/* View all CTA */}
-            <button className="mt-auto flex items-center justify-between px-5 py-3.5 border border-white/[.08] bg-white/[.02] hover:border-[#FF6B35]/40 hover:bg-[#FF6B35]/[.04] transition-all duration-300 group"
-              style={{ cursor:'pointer' }}>
-              <span className="text-[9px] font-bold tracking-[.32em] uppercase text-[#F0EAD6]/45 group-hover:text-[#FF6B35] transition-colors" style={syne}>
-                View All Achievements
-              </span>
-              <span className="text-[#F0EAD6]/25 group-hover:text-[#FF6B35] transition-colors">→</span>
-            </button>
+          <div className="flex flex-col gap-4 min-w-0">
+            {others.length>0 && <p className="text-xs uppercase tracking-widest text-white/70">More achievements</p>}
+            {others.map(ach=><SmallCard key={ach.id} ach={ach} onClick={()=>handleSwap(ach.index)}/>)}
+            <Link className="maker-all" to="/achievement">View all achievements &rarr;</Link>
           </div>
         </div>
-
         {/* ── Scrolling marquee ────────────────────────────── */}
         <div className="relative overflow-hidden border-y border-white/[.055] mb-10"
           style={{ background:'rgba(255,255,255,.015)' }}>
-          <div className="flex" style={{ animation:'marqueeScroll 32s linear infinite', width:'max-content' }}>
+          <div className="flex" style={{ animation:'makerScroll 32s linear infinite', width:'max-content' }}>
             {[...marqueeItems, ...marqueeItems].map((item, i) => (
-              <div key={i} className="flex items-center gap-3 px-8 py-3.5 border-r border-white/[.055] flex-shrink-0">
+              <div key={i} aria-hidden={i >= marqueeItems.length} className="flex items-center gap-3 px-8 py-3.5 border-r border-white/[.055] flex-shrink-0">
                 <span className="text-base">{item.icon}</span>
                 <span className="text-[11px] font-light text-[#F0EAD6]/55 whitespace-nowrap tracking-[.04em]" style={dmSans}>
                   {item.text}
@@ -653,33 +532,12 @@ export default function StudentAchievements() {
         </div>
 
         {/* ── Rising stars ─────────────────────────────────── */}
-        <div>
-          <div className="flex items-center gap-4 mb-5">
-            <div className="inline-flex items-center gap-2">
-              <span className="w-1 h-1 rounded-full bg-[#A855F7] animate-pulse" />
-              <span className="text-[8px] font-bold tracking-[.4em] uppercase text-[#F0EAD6]/35" style={syne}>
-                Rising Stars
-              </span>
-            </div>
-            <div className="flex-1 h-px bg-white/[.06]" />
-            <span className="text-[8px] font-bold tracking-[.35em] uppercase text-[#F0EAD6]/20" style={syne}>
-              Class of 2025
-            </span>
-          </div>
 
-          <div className="flex gap-3 flex-wrap">
-            {stars.map(s => <StarChip key={s.name} s={s} />)}
-          </div>
-        </div>
+        {stars.length>0 && <div>
+          <h3 className="mb-4 uppercase tracking-widest text-sm text-white/80">Rising stars</h3>
+          <div className="flex flex-wrap gap-3">{stars.map((s,i)=><StarChip key={i} s={s}/>)}</div>
+        </div>}
       </div>
-
-      {/* ── Keyframes ─────────────────────────────────────── */}
-      <style>{`
-        @keyframes marqueeScroll {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-50%); }
-        }
-      `}</style>
     </section>
   )
 }
