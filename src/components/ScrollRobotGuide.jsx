@@ -140,7 +140,27 @@ export default function ScrollRobotGuide() {
   const [activeIdx, setActiveIdx] = useState(0)
   const [fading,    setFading]    = useState(false)
   const [mounted,   setMounted]   = useState(false)
-  const [minimized, setMinimized] = useState(false)
+  const [minimized, setMinimized] = useState(true)
+  const guideToggle = useRef(null)
+  useEffect(() => {
+    if (minimized) return
+    const start = window.scrollY
+    const collapse = () => {
+      if (Math.abs(window.scrollY - start) > 120) setMinimized(true)
+    }
+    const onKey = event => {
+      if (event.key === 'Escape') {
+        setMinimized(true)
+        guideToggle.current?.focus()
+      }
+    }
+    window.addEventListener('scroll', collapse, { passive: true })
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('scroll', collapse)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [minimized])
   const [isWaving,  setIsWaving]  = useState(false)
   const [reaction,  setReaction]  = useState(null)
   const [showHint,  setShowHint]  = useState(false)
@@ -646,9 +666,11 @@ export default function ScrollRobotGuide() {
     window.addEventListener('mousemove', onWinMouseMove)
     window.addEventListener('mouseup',   onWinMouseUp)
 
-    setTimeout(() => setMounted(true), 400)
+    const revealTimer = setTimeout(() => setMounted(true), 400)
 
     return () => {
+      clearTimeout(revealTimer)
+      clearTimeout(clickTimerRef.current)
       cancelAnimationFrame(rafRef.current)
       clearInterval(idleTimerRef.current)
       clearTimeout(blinkTimerRef.current)
@@ -656,6 +678,11 @@ export default function ScrollRobotGuide() {
       if (returnTlRef.current) returnTlRef.current.kill()
       if (loopTlRef.current)   loopTlRef.current.kill()
       triggers.forEach(t=>t.kill())
+      scene.traverse(object => {
+        object.geometry?.dispose()
+        const materials = Array.isArray(object.material) ? object.material : [object.material]
+        materials.forEach(material => material?.dispose())
+      })
       renderer.dispose()
       window.removeEventListener('scroll',    onInteract)
       window.removeEventListener('keydown',   onInteract)
@@ -684,10 +711,10 @@ export default function ScrollRobotGuide() {
     >
 
       {/* ── Speech bubble ──────────────────────────────────── */}
-      <div className="relative mb-6 pointer-events-auto flex flex-col items-end gap-2">
+      <div className="absolute bottom-10 right-full mr-3">
 
         {/* Full bubble */}
-        <div ref={bubbleRef} style={{
+        <div id="robot-comment" ref={bubbleRef} aria-hidden={minimized} style={{
           maxHeight: minimized ? 0 : 320, width:230,
           opacity:   minimized ? 0 : fading ? 0 : 1,
           transform: minimized ? 'translateY(10px) scale(.95)' : fading ? 'translateY(5px) scale(.97)' : 'translateY(0) scale(1)',
@@ -706,10 +733,8 @@ export default function ScrollRobotGuide() {
               style={{ borderColor:active.accent }} />
 
             {/* Minimise */}
-            <button onClick={() => setMinimized(true)}
-              className="absolute top-2.5 right-2.5 w-[22px] h-[22px] flex items-center justify-center transition-all hover:bg-white/10"
-              style={{ background:'rgba(255,255,255,.06)', border:'1px solid rgba(255,255,255,.1)', color:'rgba(240,234,214,.45)', cursor:'pointer', ...syne, fontSize:10 }}
-            >─</button>
+            <button aria-label="Close robot comment" tabIndex={minimized ? -1 : 0} onClick={() => { setMinimized(true); guideToggle.current?.focus() }}
+              className="absolute top-2 right-2 w-8 h-8 bg-white/5 hover:bg-white/15 text-white">&minus;</button>
 
             <div className="text-[8px] font-bold tracking-[.42em] uppercase mb-2 pr-6 flex items-center gap-1.5 transition-all duration-500"
               style={{ ...syne, color:active.accent }}>
@@ -718,10 +743,10 @@ export default function ScrollRobotGuide() {
             </div>
 
             <p className="text-[12px] leading-[1.65] text-[#F0EAD6]/85 mb-1" style={dmSans}>{active.line1}</p>
-            <p className="text-[11px] leading-[1.65] text-[#F0EAD6]/45 font-light" style={dmSans}>{active.line2}</p>
+            <p className="text-[12px] leading-[1.65] text-[#F0EAD6]/70 font-light" style={dmSans}>{active.line2}</p>
 
             <div className="mt-3 pt-2.5 border-t border-white/[.06]">
-              <span className="text-[7.5px] text-[#F0EAD6]/22 tracking-[.2em] uppercase" style={syne}>
+              <span className="text-[9px] text-[#F0EAD6]/70 tracking-[.2em] uppercase" style={syne}>
                 Click · Double-click · Drag &amp; throw
               </span>
             </div>
@@ -740,27 +765,18 @@ export default function ScrollRobotGuide() {
             style={{ width:0,height:0, borderTop:'7px solid transparent', borderBottom:'7px solid transparent', borderLeft:'9px solid rgba(5,5,8,.92)' }} />
         </div>
 
-        {/* Minimised pill */}
-        <div className="flex items-center gap-2 cursor-pointer" style={{
-          opacity:       minimized?1:0,
-          transform:     minimized?'translateY(0) scale(1)':'translateY(8px) scale(.94)',
-          pointerEvents: minimized?'auto':'none',
-          transition:    `opacity .35s ease ${minimized?'.2s':'0s'}, transform .35s ease ${minimized?'.2s':'0s'}`,
-        }} onClick={()=>{ setMinimized(false); resetIdle() }}>
-          <div className="flex items-center gap-2 px-3 py-1.5" style={{
-            background:'rgba(5,5,8,.92)', border:`1px solid ${active.accent}44`,
-            backdropFilter:'blur(16px)', boxShadow:`0 0 16px ${active.accent}22`,
-          }}>
-            <span className="block rounded-full animate-pulse flex-shrink-0" style={{ width:6,height:6,background:active.accent }} />
-            <span className="text-[9px] font-bold tracking-[.32em] uppercase" style={{ ...syne, color:active.accent }}>{active.label}</span>
-            <span className="text-[10px] ml-0.5" style={{ color:'rgba(240,234,214,.4)', ...syne }}>↑</span>
-          </div>
-          <div style={{ width:0,height:0, borderTop:'5px solid transparent', borderBottom:'5px solid transparent', borderLeft:'7px solid rgba(5,5,8,.92)' }} />
-        </div>
       </div>
 
+      <button ref={guideToggle} type="button" className="robot-comment-toggle"
+        aria-controls="robot-comment" aria-expanded={!minimized}
+        style={{ '--guide-color': active.accent }}
+        onClick={() => { setMinimized(value => !value); resetIdle() }}>
+        <span aria-hidden="true" />{minimized ? 'Guide' : 'Close'}
+        <span aria-hidden="true">{minimized ? '+' : '\u2212'}</span>
+      </button>
+
       {/* ── Canvas + overlays ──────────────────────────────── */}
-      <div className="relative flex-shrink-0 pointer-events-auto">
+      <div className="relative flex-shrink-0 pointer-events-auto robot-guide-model">
 
         {/* Reaction bubble — duration matches REACTION_MS via CSS animation */}
         {reaction && (
@@ -815,7 +831,7 @@ export default function ScrollRobotGuide() {
           onMouseLeave={handleLeave}
           title="Drag to throw · Click · Double-click to fly!"
           style={{
-            width:'160px', height:'230px',
+            width:'clamp(96px, 10vw, 160px)', height:'auto', aspectRatio:'16 / 23',
             display:'block', background:'transparent',
             cursor: isDragging ? 'grabbing' : 'grab',
             filter: isDragging
