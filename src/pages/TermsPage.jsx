@@ -1,3 +1,4 @@
+import ProgramHeading from '../components/ProgramHeading'
 import { Link } from 'react-router-dom'
 
 const bebasNeue = { fontFamily: "'Bebas Neue', sans-serif" }
@@ -86,7 +87,7 @@ export default function TermsPage() {
     <main className="bg-[#050508] text-[#F0EAD6] overflow-x-hidden" style={dmSans}>
 
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden px-12 pt-[140px] pb-16 border-b border-white/[.055]">
+      <section className="relative overflow-hidden px-6 md:px-12 program-page-top border-b border-white/[.055]">
         <div className="absolute -top-[80px] -right-[60px] w-[480px] h-[380px] rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(ellipse,rgba(0,245,255,.09) 0%,transparent 70%)' }} />
         <div className="absolute inset-0 pointer-events-none" style={{
@@ -98,23 +99,7 @@ export default function TermsPage() {
         }} />
 
         <div className="relative z-[2] max-w-[760px] mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35]" />
-            <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-              Effective: May 2025
-            </span>
-          </div>
-          <div>
-            <span className="block leading-[.88]" style={{
-              ...bebasNeue, fontSize: 'clamp(40px,7vw,80px)',
-              WebkitTextStroke: '1px rgba(240,234,214,.35)', color: 'transparent',
-            }}>TERMS OF</span>
-            <span className="block leading-[.88] text-[#FF6B35]" style={{
-              ...bebasNeue, fontSize: 'clamp(40px,7vw,80px)',
-              textShadow: '0 0 40px rgba(255,107,53,.38)',
-            }}>USE</span>
-          </div>
-          <div className="w-14 h-px my-6" style={{ background: 'linear-gradient(90deg,#FF6B35,transparent)' }} />
+          <ProgramHeading contentKey="terms.hero" as="h1" badge="Effective: May 2025" first="Terms of" second="Use" />
           <p className="font-light text-[#F0EAD6]/50 leading-[1.8] max-w-[560px]"
             style={{ ...dmSans, fontSize: 'clamp(13px,1.3vw,15px)' }}>
             These terms govern your use of the Nimo Labs website and participation in our
@@ -124,7 +109,7 @@ export default function TermsPage() {
       </section>
 
       {/* ── Content ── */}
-      <section className="relative px-12 py-16">
+      <section className="relative px-6 md:px-12 py-16">
         <div className="absolute inset-0 pointer-events-none" style={{
           backgroundImage: 'linear-gradient(rgba(255,107,53,.014) 1px,transparent 1px),linear-gradient(90deg,rgba(255,107,53,.014) 1px,transparent 1px)',
           backgroundSize: '48px 48px',
