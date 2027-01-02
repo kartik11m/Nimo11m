@@ -1,3 +1,6 @@
+import { accents, cardTone } from '../styles/accents'
+import ProgramHeading from '../components/ProgramHeading'
+import { Link } from 'react-router-dom'
 // HallOfMakers.jsx
 // Requires: Tailwind CSS v3+, gsap + @gsap/react (or just gsap)
 // Fonts: Add to your index.html or _document.jsx:
@@ -159,31 +162,17 @@ const TESTIS = [
 ];
 
 /* ─── REUSABLE SMALL COMPONENTS ─────────────────────────────────────────────── */
-function Badge({ children }) {
+function Badge({ type, contentId, children }) {
+  const accent = accents[cardTone[type]]
   return (
-    <div className="inline-flex items-center gap-2 px-[14px] py-[7px] mb-[22px]"
-         style={{ background:"rgba(255,107,53,.07)", border:"1px solid rgba(255,107,53,.22)" }}>
-      <span className="w-[6px] h-[6px] rounded-full bg-[#FF6B35] anim-pd" />
-      <span className="font-syne text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]">{children}</span>
+    <div className="program-heading" style={{ '--heading-accent': accent }}>
+      <div className="program-heading__badge">
+        <EditableText contentId={contentId} textColor={accent}>{children}</EditableText>
+      </div>
     </div>
-  );
+  )
 }
 
-function Rule() {
-  return <div className="h-px my-[18px] w-12" style={{ background:"linear-gradient(90deg,#FF6B35,transparent)" }} />;
-}
-
-function SectionTitle({ children, style }) {
-  return (
-    <h2 className="font-bebas leading-[.9] tracking-[-0.01em]"
-        style={{ background:"linear-gradient(160deg,#F0EAD6 0%,rgba(240,234,214,.3) 100%)",
-                 WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text", ...style }}>
-      {children}
-    </h2>
-  );
-}
-
-/* ─── HERO ───────────────────────────────────────────────────────────────────── */
 function Counter({ end, suffix }) {
   const [val, setVal] = useState(0);
   const ref = useRef(null);
@@ -216,7 +205,7 @@ const STAT_BOXES = [
 
 function Hero() {
   return (
-    <section id="hero" className="pt-[140px] pb-20 px-12 relative overflow-hidden"
+    <section id="hero" className="program-page-top px-6 md:px-12 relative overflow-hidden"
              style={{ borderBottom:"1px solid rgba(255,255,255,.055)" }}>
       <div className="glo absolute top-[-80px] left-[-60px] w-[500px] h-[400px] rounded-full pointer-events-none"
            style={{ background:"radial-gradient(ellipse,rgba(255,107,53,.12) 0%,transparent 70%)" }} />
@@ -225,14 +214,7 @@ function Hero() {
       <div className="gbg" /><div className="scanl" />
       <div className="relative z-[2] max-w-[1100px] mx-auto flex items-end justify-between gap-12 flex-wrap">
         <div style={{ maxWidth:610 }}>
-          <Badge><EditableText contentId="achievements.hero.badge">Hall of Makers · Class of 2025</EditableText></Badge>
-          <h1 className="font-bebas text-[clamp(60px,10vw,112px)] leading-[.86] tracking-[-0.02em] mb-4"
-              style={{ background:"linear-gradient(160deg,#F0EAD6 0%,rgba(240,234,214,.28) 100%)",
-                       WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent", backgroundClip:"text" }}>
-            Student<br />
-            Achieve<span style={{ WebkitTextStroke:"1.5px rgba(240,234,214,.35)", WebkitTextFillColor:"transparent" }}>ments</span>
-          </h1>
-          <Rule />
+          <ProgramHeading tone="pink" as="h1" contentKey="achievements.hero" badge="Hall of Makers &middot; Class of 2025" first="Student" second="Achievements" />
           <p className="text-[clamp(13px,1.3vw,15px)] font-light leading-[1.8] tracking-[.02em] mt-4"
              style={{ color:"rgba(240,234,214,.48)", maxWidth:460 }}>
             <EditableText contentId="achievements.hero.description">Real students. Real robots. Real results. Every achievement here was earned with curiosity, code, and a lot of late-night debugging sessions in Bhopal.</EditableText>
@@ -331,10 +313,10 @@ function Gallery() {
 
   return (
     <section id="gallery" className="overflow-hidden" style={{ background:"#020204" }}>
-      <div className="px-12 pt-16 pb-10 max-w-[1100px] mx-auto relative z-[2]">
-        <Badge><EditableText contentId="achievements.gallery.badge">From The Lab</EditableText></Badge>
-        <SectionTitle style={{ fontSize:"clamp(36px,6vw,68px)" }}>Moments That<br />Define Makers</SectionTitle>
-        <Rule />
+      <div className="px-6 md:px-12 pt-16 pb-10 max-w-[1100px] mx-auto relative z-[2]">
+        <Badge type="photo" contentId="achievements.gallery.badge">From The Lab</Badge>
+        <ProgramHeading contentKey="achievements.photos" tone={cardTone.photo} first="Moments That" second="Define Makers" />
+
         <p className="text-[13px] font-light leading-[1.8]" style={{ color:"rgba(240,234,214,.45)", maxWidth:440 }}>
           <EditableText contentId="achievements.gallery.description">Hundreds of hours of building, soldering, debugging — and finally, making it work. Here's what that looks like.</EditableText>
         </p>
@@ -504,15 +486,15 @@ function Achievements() {
   const visible = achievements.filter(a => filter === "all" || a.data?.type === filter);
 
   return (
-    <section id="ach-section" className="py-20 px-12 relative overflow-hidden"
+    <section id="ach-section" className="py-20 px-6 md:px-12 relative overflow-hidden"
              style={{ borderTop:"1px solid rgba(255,255,255,.055)" }}>
       <div className="glo absolute top-[-60px] right-[-40px] w-[400px] h-[320px] rounded-full pointer-events-none"
            style={{ background:"radial-gradient(ellipse,rgba(255,107,53,.09) 0%,transparent 70%)" }} />
       <div className="gbg" /><div className="scanl" />
       <div className="relative z-[2] max-w-[1100px] mx-auto">
-        <Badge><EditableText contentId="achievements.ach-section.badge">All Achievements</EditableText></Badge>
+        <Badge type="achievement" contentId="achievements.ach-section.badge">All Achievements</Badge>
         <div className="flex items-end justify-between flex-wrap gap-4 mb-5">
-          <SectionTitle style={{ fontSize:"clamp(36px,5.5vw,68px)" }}>Every Win<br />Counts</SectionTitle>
+          <ProgramHeading contentKey="achievements.wins" tone={cardTone.achievement} first="Every Win" second="Counts" />
           <p className="text-[13px] font-light leading-[1.8]" style={{ color:"rgba(240,234,214,.45)", maxWidth:340 }}>
             <EditableText contentId="achievements.ach-section.description">Click any card to explore the full story. Filter by category below.</EditableText>
           </p>
@@ -520,16 +502,11 @@ function Achievements() {
         {/* Filter bar */}
         <div className="flex items-center gap-2 flex-wrap mb-9 justify-between">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-syne text-[8px] font-bold tracking-[.35em] uppercase mr-1.5" style={{ color:"rgba(240,234,214,.28)" }}>Filter</span>
+            <span className="font-syne text-[10px] font-bold tracking-[.15em] uppercase mr-1.5 text-white/65">Filter</span>
             {[["all","All"],["competition","Competitions"],["certification","Certifications"],["project","Projects"],["special","Special"]].map(([val,lbl]) => (
-              <button key={val}
+              <button key={val} aria-pressed={filter === val}
                       onClick={() => setFilter(val)}
-                      className="font-syne text-[9px] font-bold tracking-[.28em] uppercase px-[18px] py-2 cursor-pointer transition-all duration-[250ms]"
-                      style={{
-                        border: filter === val ? "1px solid rgba(255,107,53,.42)" : "1px solid rgba(255,255,255,.1)",
-                        background: filter === val ? "rgba(255,107,53,.08)" : "transparent",
-                        color: filter === val ? "#FF6B35" : "rgba(240,234,214,.4)"
-                      }}>{lbl}</button>
+                      className="achievement-filter">{lbl}</button>
             ))}
           </div>
           <CardActions cardType="achievement" showAddButton={true} />
@@ -630,10 +607,10 @@ function Robots() {
   return (
     <section id="robots" className="py-20" style={{ borderTop:"1px solid rgba(255,255,255,.055)" }}>
       <div className="px-12 max-w-[1148px] mx-auto mb-8">
-        <Badge><EditableText contentId="achievements.robots.badge">Robot Roll of Honour</EditableText></Badge>
+        <Badge type="robot" contentId="achievements.robots.badge">Robot Roll of Honour</Badge>
         <div className="flex items-end justify-between flex-wrap gap-4">
           <div>
-            <SectionTitle style={{ fontSize:"clamp(32px,5vw,62px)" }}>Machines Our<br />Students Built</SectionTitle>
+            <ProgramHeading contentKey="achievements.robots" tone={cardTone.robot} first="Machines Our" second="Students Built" />
             <p className="text-[13px] font-light leading-[1.8] mt-4" style={{ color:"rgba(240,234,214,.45)", maxWidth:320 }}><EditableText contentId="achievements.robots.description">Drag or scroll right to explore every robot ever built at Nimo Labs.</EditableText></p>
           </div>
           <CardActions cardType="robot" showAddButton={true} />
@@ -670,16 +647,16 @@ function Stars() {
   }, [getCards]);
 
   return (
-    <section id="stars" className="py-20 px-12 relative overflow-hidden"
+    <section id="stars" className="py-20 px-6 md:px-12 relative overflow-hidden"
              style={{ borderTop:"1px solid rgba(255,255,255,.055)" }}>
       <div className="glo absolute top-[-40px] right-0 w-[380px] h-[300px] rounded-full pointer-events-none"
            style={{ background:"radial-gradient(ellipse,rgba(168,85,247,.09) 0%,transparent 70%)" }} />
       <div className="gbg" />
       <div className="relative z-[2] max-w-[1100px] mx-auto">
-        <div className="flex items-center justify-between gap-4 mb-9">
+        <div className="flex items-center justify-between flex-wrap gap-4 mb-9">
           <div>
-            <Badge><EditableText contentId="achievements.stars.badge">Rising Stars</EditableText></Badge>
-            <SectionTitle style={{ fontSize:"clamp(32px,5vw,62px)", marginBottom:8 }}>Class of 2025</SectionTitle>
+            <Badge type="star" contentId="achievements.stars.badge">Rising Stars</Badge>
+            <ProgramHeading contentKey="achievements.stars" tone={cardTone.star} first="Class of" second="2025" />
           </div>
           <CardActions cardType="star" showAddButton={true} />
         </div>
@@ -761,14 +738,14 @@ function Skills() {
   }, [getCards]);
 
   return (
-    <section id="skills" className="py-20 px-12 relative overflow-hidden"
+    <section id="skills" className="py-20 px-6 md:px-12 relative overflow-hidden"
              style={{ borderTop:"1px solid rgba(255,255,255,.055)" }}>
       <div className="glo absolute bottom-[-40px] left-0 w-[380px] h-[300px] rounded-full pointer-events-none"
            style={{ background:"radial-gradient(ellipse,rgba(255,107,53,.07) 0%,transparent 70%)" }} />
       <div className="gbg" />
       <div className="relative z-[2] max-w-[1100px] mx-auto">
-        <Badge><EditableText contentId="achievements.skills.badge">Skills & Certifications</EditableText></Badge>
-        <SectionTitle style={{ fontSize:"clamp(32px,5vw,62px)", marginBottom:8 }}>What They<br />Learned</SectionTitle>
+        <Badge type="cert" contentId="achievements.skills.badge">Skills & Certifications</Badge>
+        <ProgramHeading contentKey="achievements.certificates" tone={cardTone.cert} first="What They" second="Learned" />
         <p className="text-[13px] font-light leading-[1.8] mb-9" style={{ color:"rgba(240,234,214,.45)", maxWidth:440 }}>
           <EditableText contentId="achievements.skills.description">Every skill listed here was earned through real projects — not just lectures.</EditableText>
         </p>
@@ -828,16 +805,16 @@ function Testimonials() {
   }, [getCards]);
 
   return (
-    <section id="testi" className="py-20 px-12 relative overflow-hidden"
+    <section id="testi" className="py-20 px-6 md:px-12 relative overflow-hidden"
              style={{ borderTop:"1px solid rgba(255,255,255,.055)" }}>
       <div className="glo absolute top-[-40px] right-0 w-[380px] h-[280px] rounded-full pointer-events-none"
            style={{ background:"radial-gradient(ellipse,rgba(0,245,255,.05) 0%,transparent 70%)" }} />
       <div className="gbg" />
       <div className="relative z-[2] max-w-[1100px] mx-auto">
-        <div className="flex items-center justify-between gap-4 mb-9">
+        <div className="flex items-center justify-between flex-wrap gap-4 mb-9">
           <div>
-            <Badge><EditableText contentId="achievements.testimonials.badge">In Their Words</EditableText></Badge>
-            <SectionTitle style={{ fontSize:"clamp(32px,5vw,62px)", marginBottom:8 }}>What Students<br />&amp; Parents Say</SectionTitle>
+            <Badge type="testimonial" contentId="achievements.testimonials.badge">In Their Words</Badge>
+            <ProgramHeading contentKey="achievements.reviews" tone={cardTone.testimonial} first="What Students" second="&amp; Parents Say" />
           </div>
           <CardActions cardType="testimonial" showAddButton={true} />
         </div>
@@ -873,7 +850,7 @@ function Testimonials() {
 /* ─── CTA ────────────────────────────────────────────────────────────────────── */
 function CTA() {
   return (
-    <section id="cta" className="px-12 pb-20">
+    <section id="cta" className="px-6 md:px-12 pb-20">
       <div className="relative overflow-hidden p-[56px_48px] flex items-center justify-between gap-10 flex-wrap"
            style={{ border:"1px solid rgba(255,107,53,.2)", background:"rgba(255,107,53,.04)" }}>
         <div className="absolute top-0 left-0 right-0 h-[1.5px]"
@@ -883,26 +860,26 @@ function CTA() {
              style={{ background:"radial-gradient(ellipse,rgba(255,107,53,.1) 0%,transparent 70%)" }} />
         <div className="relative z-[1]">
           <div className="font-syne text-[9px] font-bold tracking-[.38em] uppercase text-[#FF6B35] mb-3"><EditableText contentId="achievements.cta.badge">Your Turn</EditableText></div>
-          <h2 className="font-bebas text-[clamp(28px,4vw,52px)] leading-[.92] tracking-[-0.01em] mb-3 text-[#F0EAD6]">
-            <EditableText contentId="achievements.cta.title">Ready to build<br />your own robot?</EditableText>
+          <h2 className="program-heading__title uppercase mb-5">
+            <EditableText contentId="achievements.cta.title" textColor="#FF6B35">Ready to build your own robot?</EditableText>
           </h2>
           <p className="text-[14px] font-light leading-[1.75]" style={{ color:"rgba(240,234,214,.48)", maxWidth:440 }}>
             <EditableText contentId="achievements.cta.description">Every achievement on this page started with a single enrollment. Join 6,200+ students already building the future at Nimo Labs, Bhopal.</EditableText>
           </p>
         </div>
         <div className="flex gap-3 flex-wrap flex-shrink-0 relative z-[1]">
-          <button className="font-syne text-[10px] font-bold tracking-[.32em] uppercase text-white border-none px-8 py-[14px] cursor-pointer transition-all duration-300"
+          <Link to="/book" className="font-syne text-[10px] font-bold tracking-[.32em] uppercase text-white border-none px-8 py-[14px] cursor-pointer transition-all duration-300"
                   style={{ background:"#FF6B35", boxShadow:"0 0 24px rgba(255,107,53,.25)" }}
                   onMouseEnter={e => { e.target.style.background="#ff8040"; e.target.style.boxShadow="0 0 40px rgba(255,107,53,.5)"; e.target.style.transform="translateY(-1px)"; }}
                   onMouseLeave={e => { e.target.style.background="#FF6B35"; e.target.style.boxShadow="0 0 24px rgba(255,107,53,.25)"; e.target.style.transform="none"; }}>
             <EditableText contentId="achievements.cta.button-primary">Enroll Now →</EditableText>
-          </button>
-          <button className="font-syne text-[10px] font-semibold tracking-[.32em] uppercase px-7 py-[14px] cursor-pointer transition-all duration-300"
+          </Link>
+          <Link to="/training" className="font-syne text-[10px] font-semibold tracking-[.32em] uppercase px-7 py-[14px] cursor-pointer transition-all duration-300"
                   style={{ background:"rgba(255,255,255,.03)", border:"1px solid rgba(255,255,255,.1)", color:"rgba(240,234,214,.5)" }}
                   onMouseEnter={e => { e.target.style.borderColor="#00F5FF"; e.target.style.color="#00F5FF"; e.target.style.background="rgba(0,245,255,.04)"; }}
                   onMouseLeave={e => { e.target.style.borderColor="rgba(255,255,255,.1)"; e.target.style.color="rgba(240,234,214,.5)"; e.target.style.background="rgba(255,255,255,.03)"; }}>
             <EditableText contentId="achievements.cta.button-secondary">View Courses</EditableText>
-          </button>
+          </Link>
         </div>
       </div>
     </section>
