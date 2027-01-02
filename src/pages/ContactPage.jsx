@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import ProgramHeading from '../components/ProgramHeading'
+import { Link, useLocation } from 'react-router-dom'
+import { useState, useEffect } from 'react'
 
 /* ─────────────────────────────────────────────────────────────────
    THEME
 ───────────────────────────────────────────────────────────────── */
 const C   = { bg:'#020203', o:'#FF6230', p:'#E0357A', pu:'#8B31E8', cy:'#00DFFF' }
-const bb  = { fontFamily:"'Bebas Neue', cursive" }
+const bb  = { fontFamily:"'Bebas Neue', Impact, 'Arial Narrow', sans-serif" }
 const bc  = { fontFamily:"'Barlow Condensed', sans-serif", fontWeight:400 }
 const bar = { fontFamily:"'Barlow', sans-serif", fontWeight:300 }
 const gradOP = { background:`linear-gradient(90deg,${C.o},${C.p})`,  WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent', backgroundClip:'text' }
@@ -68,7 +70,7 @@ const PAGE_CSS = `
 
   /* Responsive overrides */
   @media (max-width: 960px) {
-    .cp-split        { grid-template-columns: 1fr !important; }
+    .cp-split        { grid-template-columns: 1fr !important; min-height: auto; }
     .cp-form-info    { grid-template-columns: 1fr !important; gap: 36px; }
     .cp-quick        { grid-template-columns: 1fr !important; }
     .cp-orbit-panel  { display: none; }         /* hide orbit on mobile */
@@ -82,6 +84,7 @@ const PAGE_CSS = `
    DATA
 ───────────────────────────────────────────────────────────────── */
 const SERVICES = [
+  'Event enquiry',
   'Arduino Fundamentals Workshop',
   'ESP32 & IoT Masterclass',
   'Robotics Summer Camp',
@@ -95,9 +98,7 @@ const SERVICES = [
 
 const CONTACT_CARDS = [
   { icon:'📍', label:'Address', accent:C.o,  val:'Nimo Labs HQ, Bhopal',   sub:'Madhya Pradesh, India 462001' },
-  { icon:'📞', label:'Phone',   accent:C.cy, val:'+91 98765 43210',         sub:'Mon – Sat · 9AM to 7PM'       },
   { icon:'✉️', label:'Email',   accent:C.p,  val:'hello@nimolabs.in',       sub:'We reply within 24 hours'     },
-  { icon:'🤖', label:'Social',  accent:C.pu, val:'@nimolabs',              sub:'Instagram · YouTube · X'      },
 ]
 
 const HOURS = [
@@ -107,9 +108,9 @@ const HOURS = [
 ]
 
 const QUICK = [
-  { icon:'📱', grad:gradCP, accentLine:`linear-gradient(90deg,#25D366,${C.cy})`, title:'WhatsApp Us',      body:'Quick questions? Message us on WhatsApp for the fastest response possible.',          cta:'Open WhatsApp →'  },
-  { icon:'📅', grad:gradOP, accentLine:`linear-gradient(90deg,${C.o},${C.p})`,   title:'Book a Free Call', body:'Not sure which program fits? Book a 30-minute free consultation with our team.',      cta:'Schedule a Call →' },
-  { icon:'🏫', grad:gradCP, accentLine:`linear-gradient(90deg,${C.pu},${C.cy})`, title:'School Visit',     body:'Want us at your campus? Book a live robot demo for your students, any day.',           cta:'Book Visit →'     },
+  {icon:'01',grad:gradCP,accentLine:C.cy,title:'Events',body:'See the next workshops and demonstrations.',cta:'See events →',to:'/events'},
+  {icon:'02',grad:gradOP,accentLine:C.o,title:'Plan a workshop',body:'Choose a program for your students.',cta:'Book a session →',to:'/book'},
+  {icon:'03',grad:gradCP,accentLine:C.cy,title:'School visit',body:'Request a robotics demonstration on campus.',cta:'Request a visit →',to:'/book?program=showcase'},
 ]
 
 const FAQS = [
@@ -294,7 +295,16 @@ function InfoCard({ card }) {
    MAIN PAGE
 ───────────────────────────────────────────────────────────────── */
 export default function ContactPageV2() {
-  const [form,      setForm]      = useState({ name:'', email:'', phone:'', service:'', school:'', students:'', message:'' })
+  const {state} = useLocation()
+  const eventTitle = state?.eventTitle
+  const initialMessage = eventTitle ? (state.enquire?'Please send information about ':'I would like to request a seat for ')+eventTitle+' ('+state.eventDate+').' : ''
+  useEffect(()=>{
+    if(eventTitle) {
+      const id=requestAnimationFrame(()=>document.getElementById('enquiry-form')?.scrollIntoView())
+      return ()=>cancelAnimationFrame(id)
+    }
+  },[eventTitle])
+  const [form,      setForm]      = useState({ name:'', email:'', phone:'', service:eventTitle?'Event enquiry':'', school:'', students:'', message:initialMessage })
   const [submitted, setSubmitted] = useState(false)
   const [sending,   setSending]   = useState(false)
   const [error,     setError]     = useState('')
@@ -320,7 +330,7 @@ export default function ContactPageV2() {
           name: form.name,
           email: form.email,
           phone: form.phone,
-          service: form.service,
+          service: eventTitle ? form.service+' / '+eventTitle+' / '+state.eventDate : form.service,
           school: form.school,
           students: form.students,
           message: form.message,
@@ -345,7 +355,7 @@ export default function ContactPageV2() {
     setSubmitted(false)
     setSending(false)
     setError('')
-    setForm({ name:'', email:'', phone:'', service:'', school:'', students:'', message:'' })
+    setForm({ name:'', email:'', phone:'', service:eventTitle?'Event enquiry':'', school:'', students:'', message:initialMessage })
   }
 
   return (
@@ -362,18 +372,8 @@ export default function ContactPageV2() {
         <div className="cp-split">
 
           {/* Left */}
-          <div style={{ position:'relative', display:'flex', flexDirection:'column', justifyContent:'center', padding:'72px 48px 72px 40px', borderRight:'1px solid rgba(255,255,255,.055)' }}>
-            <div style={{ display:'inline-flex', alignItems:'center', gap:8, padding:'7px 14px', background:'rgba(255,98,48,.07)', border:'1px solid rgba(255,98,48,.25)', marginBottom:22, width:'fit-content' }}>
-              {/* FIX: use className for cpPulse animation */}
-              <span className="cp-pulse" style={{ width:6, height:6, borderRadius:'50%', background:C.o, flexShrink:0, display:'block' }} />
-              <span style={{ ...bc, fontSize:9, letterSpacing:'.42em', textTransform:'uppercase', color:C.o }}>Get In Touch</span>
-            </div>
-            <span style={{ ...bb, fontSize:'clamp(3.2rem,8vw,7rem)', letterSpacing:'.025em', display:'block', lineHeight:.86, color:'transparent', WebkitTextStroke:'1px rgba(255,255,255,.25)' }}>LET'S</span>
-            <span style={{ ...bb, fontSize:'clamp(3.2rem,8vw,7rem)', letterSpacing:'.025em', display:'block', lineHeight:.86, color:'transparent', WebkitTextStroke:'1px rgba(255,255,255,.25)' }}>BUILD</span>
-            <span style={{ ...bb, ...gradOP, fontSize:'clamp(3.2rem,8vw,7rem)', letterSpacing:'.025em', display:'block', lineHeight:.86, filter:'drop-shadow(0 0 28px rgba(255,98,48,.24))' }}>SOMETHING</span>
-            <p style={{ ...bc, fontSize:'clamp(10px,1.4vw,14px)', letterSpacing:'.2em', textTransform:'uppercase', color:C.cy, marginTop:10, marginBottom:24 }}>
-              Register · Book a Visit · Ask a Question
-            </p>
+          <div style={{ position:'relative', display:'flex', flexDirection:'column', justifyContent:'center', minWidth:0, padding:'clamp(3rem,7vw,6rem) clamp(24px,4vw,48px)', borderRight:'1px solid rgba(255,255,255,.055)' }}>
+            <ProgramHeading contentKey="contact.hero" as="h1" badge="Get In Touch" first="Let's Build" second="Something" subtitle="Register &middot; Book a Visit &middot; Ask a Question" />
             <p style={{ ...bar, fontSize:13.5, lineHeight:1.85, color:'rgba(255,255,255,.42)', letterSpacing:'.02em', maxWidth:'44ch' }}>
               Whether you want to book a workshop, bring us to your school, or just have a question — we'll reply within 24 hours.
             </p>
@@ -381,7 +381,7 @@ export default function ContactPageV2() {
 
           {/* Right — orbit widget */}
           {/* FIX: className="cp-orbit-panel" so it hides on mobile */}
-          <div className="cp-orbit-panel" style={{ position:'relative', display:'flex', alignItems:'center', justifyContent:'center', background:'radial-gradient(ellipse at 50% 50%,rgba(255,98,48,.06) 0%,transparent 70%)' }}>
+          <div className="cp-orbit-panel flex" style={{ position:'relative', alignItems:'center', justifyContent:'center', background:'radial-gradient(ellipse at 50% 50%,rgba(255,98,48,.06) 0%,transparent 70%)' }}>
             <div style={{ position:'relative', width:240, height:240, display:'flex', alignItems:'center', justifyContent:'center' }}>
 
               {/* FIX: use className for spin animations instead of inline animation prop */}
@@ -439,7 +439,8 @@ export default function ContactPageV2() {
 
             {/* ── FORM ── */}
             <div>
-              <SecLabel text="Booking & Enquiry Form" />
+              <div id="enquiry-form" className="scroll-mt-24"><SecLabel text="Booking & Enquiry Form" /></div>
+              {eventTitle && <p className="mb-5 text-cyan">{eventTitle} / {state.eventDate}. The team will confirm availability. Sending this form does not reserve a seat.</p>}
 
               {!submitted ? (
                 <form onSubmit={handleSubmit}>
@@ -540,7 +541,7 @@ export default function ContactPageV2() {
         <Atm />
         <div style={{ position:'relative', zIndex:2, maxWidth:1100, margin:'0 auto', padding:'0 40px' }}>
           <div className="cp-quick">
-            {QUICK.map(item => <QuickCard key={item.title} item={item} />)}
+            {QUICK.map(item => <Link key={item.title} to={item.to}><QuickCard item={item} /></Link>)}
           </div>
         </div>
       </section>
