@@ -13,6 +13,7 @@ router.get('/content', contentController.getAllContent)
 router.get('/content/:page', contentController.getContentByPage)
 
 // Content routes - Protected write (owner only)
+router.get('/content/:key/history', protectOwner, contentController.getHistory)
 router.put('/content/:key', protectOwner, contentController.updateContent)
 
 module.exports = router
