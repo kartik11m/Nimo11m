@@ -1,3 +1,4 @@
+import ProgramHeading from './ProgramHeading'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
@@ -121,37 +122,8 @@ export default function LabSetupPreview() {
       <div className="relative z-[2] max-w-[1100px] mx-auto px-12">
 
         {/* ── Top: division badge + title ── */}
-        <div className="flex items-end justify-between gap-10 flex-wrap mb-12">
-          <div>
-            {/* Division identity */}
-            <div className="flex items-center gap-3 mb-5">
-              <div className="inline-flex items-center gap-2 px-3 py-[6px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-                <span className="text-[8px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-                  Nimo Labs
-                </span>
-              </div>
-              <span className="text-[8px] font-bold tracking-[.35em] uppercase text-[#F0EAD6]/[.22]" style={syne}>
-                Division B
-              </span>
-            </div>
-
-            <div>
-              <span className="block leading-[.9]" style={{
-                ...bebasNeue, fontSize: 'clamp(40px,6.5vw,72px)',
-                WebkitTextStroke: '1px rgba(240,234,214,.35)', color: 'transparent',
-              }}>WE BUILD</span>
-              <span className="block leading-[.9] text-[#FF6B35]" style={{
-                ...bebasNeue, fontSize: 'clamp(40px,6.5vw,72px)',
-                textShadow: '0 0 40px rgba(255,107,53,.38)',
-              }}>YOUR LAB</span>
-              <span className="block mt-1.5 font-bold tracking-[.18em] uppercase text-[#00F5FF]"
-                style={{ ...syne, fontSize: 'clamp(9px,1.2vw,13px)' }}>
-                Design · Install · Train · Support
-              </span>
-            </div>
-            <div className="w-14 h-px mt-5" style={{ background: 'linear-gradient(90deg,#FF6B35,transparent)' }} />
-          </div>
+        <div className="home-heading flex items-end justify-between gap-10 flex-wrap mb-12">
+          <ProgramHeading contentKey="home.labs" tone="cyan" badge="Nimo Labs &middot; Division B" first="We Build" second="Your Lab" subtitle="Design &middot; Install &middot; Train &middot; Support" />
 
           {/* Right: description + CTA */}
           <div className="max-w-[380px]">
@@ -160,7 +132,7 @@ export default function LabSetupPreview() {
               Robotics, AI, ATL, Drone labs — designed, installed, and supported end-to-end.
             </p>
             <Link to="/lab-setup"
-              className="text-[10px] font-bold tracking-[.32em] uppercase text-white bg-[#FF6B35] px-7 py-3.5 no-underline shadow-[0_0_22px_rgba(255,107,53,.25)] hover:bg-[#ff8040] hover:shadow-[0_0_40px_rgba(255,107,53,.5)] hover:-translate-y-px transition-all duration-300 inline-block"
+              className="text-[10px] font-bold tracking-[.32em] uppercase text-bg bg-[#00F5FF] px-7 py-3.5 no-underline shadow-[0_0_22px_rgba(0,245,255,.15)] hover:bg-white hover:shadow-[0_0_32px_rgba(0,245,255,.28)] hover:-translate-y-px transition-all duration-300 inline-block"
               style={syne}>Explore All Solutions →</Link>
           </div>
         </div>
