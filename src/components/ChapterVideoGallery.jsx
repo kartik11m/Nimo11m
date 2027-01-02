@@ -1,3 +1,4 @@
+import EditableText from './EditableText'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
 
@@ -523,6 +524,9 @@ export default function ChapterVideoGallery({
   stats          = [],
   chapterKey,
 }) {
+  const field = (name, value) => chapterKey ? (
+    <EditableText contentId={`robots.${chapterKey}.videos.${name}`} textColor="inherit" accent={chapterColor}>{value}</EditableText>
+  ) : value
   const { token } = useOwnerAuth()
   const [displayVideos, setDisplayVideos] = useState(videos)
   const [loading, setLoading] = useState(false)
@@ -546,7 +550,7 @@ export default function ChapterVideoGallery({
           const res = await fetch(`/api/videos/chapter/${chapterKey}`)
           const data = await res.json()
           if (data.success) {
-            setDisplayVideos(data.videos)
+            setDisplayVideos(data.videos?.length ? data.videos : videos)
           } else {
             setDisplayVideos(videos)
           }
@@ -587,6 +591,7 @@ export default function ChapterVideoGallery({
     } catch (error) {
       console.error('Error editing video:', error)
       alert('Error editing video')
+      throw error
     }
   }
 
@@ -609,6 +614,7 @@ export default function ChapterVideoGallery({
     } catch (error) {
       console.error('Error deleting video:', error)
       alert('Error deleting video')
+      throw error
     }
   }
 
@@ -697,7 +703,7 @@ export default function ChapterVideoGallery({
                   WebkitTextStroke: '1px rgba(240,234,214,.35)',
                   color: 'transparent',
                 }}>
-                  {sectionTitle[0]}
+                  {field('title-line1', sectionTitle[0])}
                 </span>
                 <span className="block leading-[.9] tracking-[-0.01em]" style={{
                   ...bebasNeue,
@@ -705,11 +711,11 @@ export default function ChapterVideoGallery({
                   color: chapterColor,
                   textShadow: `0 0 40px rgba(${chapterRgb},.35)`,
                 }}>
-                  {sectionTitle[1]}
+                  {field('title-line2', sectionTitle[1])}
                 </span>
                 <span className="block mt-1.5 font-bold tracking-[.18em] uppercase text-[#00F5FF]"
                   style={{ ...syne, fontSize: 'clamp(10px,1.3vw,13px)' }}>
-                  {sectionSub}
+                  {field('subtitle', sectionSub)}
                 </span>
               </div>
 
@@ -778,7 +784,7 @@ export default function ChapterVideoGallery({
                     e.currentTarget.style.boxShadow = `0 0 20px rgba(${chapterRgb},.25)`
                   }}
                 >
-                  View All →
+                  {field('view-all', 'View All')} &rarr;
                 </button>
               </div>
             </div>
@@ -811,13 +817,13 @@ export default function ChapterVideoGallery({
             <div className="h-[1.5px] mb-7"
               style={{ background: `linear-gradient(90deg,${chapterColor},rgba(168,85,247,.5),transparent)` }} />
             <div className="flex items-center justify-between gap-6 flex-wrap">
-              {stats.map((s) => (
+              {stats.map((s, index) => (
                 <div key={s.label} className="flex items-baseline gap-2">
                   <span className="leading-none" style={{ ...bebasNeue, fontSize: '1.7rem', color: s.color }}>
-                    {s.num}
+                    {field('stat-' + index + '-value', s.num)}
                   </span>
                   <span className="text-[8px] font-bold tracking-[.3em] uppercase text-[#F0EAD6]/28" style={syne}>
-                    {s.label}
+                    {field('stat-' + index + '-label', s.label)}
                   </span>
                 </div>
               ))}
