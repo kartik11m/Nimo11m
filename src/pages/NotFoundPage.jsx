@@ -1,3 +1,4 @@
+import ProgramHeading from '../components/ProgramHeading'
 import { Link, useNavigate } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 
@@ -70,29 +71,7 @@ export default function NotFoundPage() {
           </span>
         </div>
 
-        {/* Badge */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-6">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-          <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-            Signal Lost
-          </span>
-        </div>
-
-        <h1 className="leading-[.9] mb-3" style={{
-          ...bebasNeue, fontSize: 'clamp(32px,5vw,52px)',
-          WebkitTextStroke: '1px rgba(240,234,214,.35)', color: 'transparent',
-        }}>
-          PAGE NOT
-        </h1>
-        <h1 className="leading-[.9] mb-5 text-[#FF6B35]" style={{
-          ...bebasNeue, fontSize: 'clamp(32px,5vw,52px)',
-          textShadow: '0 0 30px rgba(255,107,53,.38)',
-        }}>
-          FOUND
-        </h1>
-
-        <div className="w-14 h-px mx-auto mb-6"
-          style={{ background: 'linear-gradient(90deg,transparent,#FF6B35,transparent)' }} />
+        <ProgramHeading as="h1" centered badge="Signal Lost" first="Page Not" second="Found" />
 
         <p className="font-light text-[#F0EAD6]/45 mb-2 leading-[1.8]"
           style={{ ...dmSans, fontSize: 'clamp(13px,1.3vw,15px)' }}>
