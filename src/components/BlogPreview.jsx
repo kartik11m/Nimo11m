@@ -1,3 +1,4 @@
+import ProgramHeading from './ProgramHeading'
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
@@ -139,11 +140,11 @@ function FeaturedCard({ post }) {
       }} />
 
       {/* Thumbnail */}
-      <div className="relative overflow-hidden flex-shrink-0" style={{ height: 240 }}>
+      <div className="relative overflow-hidden min-h-[220px] grow">
         <img
           src={post.img}
           alt={post.title}
-          className="w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover"
           style={{
             transform: hov ? 'scale(1.06)' : 'scale(1)',
             transition: 'transform .6s cubic-bezier(.23,1,.32,1)',
@@ -167,7 +168,7 @@ function FeaturedCard({ post }) {
       </div>
 
       {/* Content */}
-      <div className="flex flex-col flex-1 p-7">
+      <div className="flex flex-col p-5 sm:p-7">
         <div className="flex items-center gap-3 mb-4">
           <TagBadge tag={post.tag} color={post.color} rgb={post.rgb} />
           <span className="text-[8px] font-bold tracking-[.3em] uppercase text-[#F0EAD6]/[.25]" style={syne}>
@@ -187,17 +188,17 @@ function FeaturedCard({ post }) {
         <div className="w-8 h-px mb-4"
           style={{ background: `linear-gradient(90deg,${post.color},transparent)` }} />
 
-        <p className="text-[13px] font-light text-[#F0EAD6]/50 leading-[1.8] flex-1 mb-5" style={dmSans}>
+        <p className="text-[13px] font-light text-[#F0EAD6]/70 leading-[1.8] mb-5" style={dmSans}>
           {post.excerpt}
         </p>
 
         <div className="flex items-center justify-between pt-4 border-t border-white/[.055]">
           <div className="flex items-center gap-3">
-            <span className="text-[10px] font-light text-[#F0EAD6]/30 tracking-[.04em]" style={dmSans}>
+            <span className="text-[10px] font-light text-[#F0EAD6]/60 tracking-[.04em]" style={dmSans}>
               {post.date}
             </span>
             <span className="w-px h-3 bg-white/[.15]" />
-            <span className="text-[10px] font-light text-[#F0EAD6]/30 tracking-[.04em]" style={dmSans}>
+            <span className="text-[10px] font-light text-[#F0EAD6]/60 tracking-[.04em]" style={dmSans}>
               {post.readTime} read
             </span>
           </div>
@@ -310,7 +311,7 @@ export default function BlogPreview() {
     setMessage('')
 
     try {
-      const response = await fetch('/api/subscribe', {
+      const response = await fetch((import.meta.env.VITE_API_URL || 'http://localhost:5000/api') + '/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
@@ -371,7 +372,7 @@ export default function BlogPreview() {
   }, [getCards])
 
   const featured  = posts.find((p) => p.featured) || posts[0]
-  const secondary = posts.filter((p) => !p.featured)
+  const secondary = posts.filter((p) => p.id !== featured.id).slice(0, 3)
 
   return (
     <section className="relative overflow-hidden py-[84px] bg-[#050508] border-y border-white/[.055]">
@@ -392,38 +393,12 @@ export default function BlogPreview() {
       <div className="relative z-[2] max-w-[1100px] mx-auto px-12">
 
         {/* ── Header ── */}
-        <div className="flex items-end justify-between gap-8 flex-wrap mb-12">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-              <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-                From The Lab
-              </span>
-            </div>
-            <div>
-              <span className="block leading-[.9] tracking-[-0.01em]" style={{
-                ...bebasNeue,
-                fontSize: 'clamp(38px,6vw,68px)',
-                WebkitTextStroke: '1px rgba(240,234,214,.35)',
-                color: 'transparent',
-              }}>BLOG &</span>
-              <span className="block leading-[.9] tracking-[-0.01em] text-[#FF6B35]" style={{
-                ...bebasNeue,
-                fontSize: 'clamp(38px,6vw,68px)',
-                textShadow: '0 0 40px rgba(255,107,53,.35)',
-              }}>TUTORIALS</span>
-              <span className="block mt-1.5 font-bold tracking-[.18em] uppercase text-[#00F5FF]"
-                style={{ ...syne, fontSize: 'clamp(9px,1.2vw,13px)' }}>
-                Guides · Projects · Deep Dives
-              </span>
-            </div>
-            <div className="w-14 h-px mt-5"
-              style={{ background: 'linear-gradient(90deg,#FF6B35,transparent)' }} />
-          </div>
+        <div className="home-heading flex items-end justify-between gap-8 flex-wrap mb-12">
+          <ProgramHeading contentKey="home.blog" tone="purple" badge="From The Lab" first="Blog &amp;" second="Tutorials" subtitle="Guides &middot; Projects &middot; Deep Dives" />
 
           <Link
             to="/blog"
-            className="text-[9px] font-bold tracking-[.32em] uppercase text-[#F0EAD6]/50 bg-white/[.03] border border-white/10 px-6 py-2.5 no-underline hover:border-[#FF6B35] hover:text-[#FF6B35] hover:bg-[#FF6B35]/[.06] transition-all duration-300 inline-block self-end"
+            className="text-[9px] font-bold tracking-[.32em] uppercase text-[#C18AFF] bg-purple/10 border border-purple-300/40 px-6 py-2.5 no-underline hover:border-purple-300 hover:text-white hover:bg-purple/25 transition-all duration-300 inline-block self-end"
             style={syne}
           >
             View All Posts →
@@ -473,7 +448,7 @@ export default function BlogPreview() {
                       if (status !== 'idle') setStatus('idle')
                     }}
                     placeholder="your@email.com"
-                    className="flex-1 bg-white/[.03] border border-white/[.09] border-r-0 px-3 py-2 text-[#F0EAD6] text-[11px] outline-none focus:border-[#FF6B35]/50 placeholder:text-[#F0EAD6]/20 transition-colors"
+                    className="min-w-0 flex-1 bg-white/[.03] border border-white/[.09] border-r-0 px-3 py-2 text-[#F0EAD6] text-[11px] outline-none focus:border-[#FF6B35]/50 placeholder:text-[#F0EAD6]/20 transition-colors"
                     style={dmSans}
                   />
                   <button
