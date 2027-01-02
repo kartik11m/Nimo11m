@@ -1,0 +1,161 @@
+.nimo-intro {
+  --ice:#43f4ff;
+  min-height:calc(100svh - 64px);
+  display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:5vw;
+  padding:5vh max(8vw,(100vw - 1360px)/2);
+  position:relative;isolation:isolate;
+  background:radial-gradient(ellipse at 70% 44%,#092e42,transparent 53%),#020609;
+  font:600 12px/1.5 monospace;color:#f0f8ff;
+}
+.nimo-intro:before {
+  content:'';position:absolute;inset:0;z-index:-1;
+  background-image:linear-gradient(#64d9ff0d 1px,transparent 1px),linear-gradient(90deg,#64d9ff0d 1px,transparent 1px);
+  background-size:60px 60px;mask-image:linear-gradient(90deg,transparent,#000 70%,transparent);
+}
+.nimo-kicker,.nimo-disciplines,.nimo-actions,.nimo-play {display:flex;align-items:center;text-transform:uppercase}
+.nimo-kicker {gap:16px;letter-spacing:.45em;color:var(--ice)}
+.nimo-kicker:before {content:'';width:42px;height:1px;background:currentColor}
+.nimo-type {font:900 min(13vw,21vh,212px)/.87 Arial,sans-serif;letter-spacing:-.065em;margin:28px 0}
+.nimo-type b {display:block;overflow:hidden;padding:0 .05em .05em 0}
+.nimo-type span {display:block}
+.nimo-type b:last-child {letter-spacing:-.018em;color:transparent;-webkit-text-stroke:clamp(1px,.15vw,3px) var(--ice);text-shadow:0 0 42px #00efff24}
+.nimo-disciplines {gap:1em;letter-spacing:.18em;font-size:clamp(10px,.9vw,14px);color:#b5cad5}
+.nimo-disciplines i {width:4px;height:4px;background:var(--ice)}
+.nimo-actions {gap:14px;margin-top:40px}
+.nimo-actions a {display:flex;align-items:center;gap:18px;justify-content:center;padding:0 24px;min-height:50px;letter-spacing:.13em;border:1px solid #79909b88;transition:background .2s,color .2s}
+.nimo-actions a:first-child {background:var(--ice);color:#031016;border-color:transparent}
+.nimo-actions a:hover {background:white;color:#031016}
+.nimo-actions span {font-size:19px}
+.nimo-film {
+  position:relative;width:min(100%,50svh,530px);aspect-ratio: .75;justify-self:center;
+  overflow:hidden;background:#071523;text-align:left;border:0;padding:0;appearance:none;
+  clip-path:polygon(0 0,92% 0,100% 6%,100% 100%,8% 100%,0 94%);
+}
+.nimo-film img {width:100%;height:100%;object-fit:cover;filter:saturate(.8) contrast(1.12)}
+.nimo-film:after {content:'';position:absolute;inset:0;background:linear-gradient(transparent 53%,#02070bf5),linear-gradient(130deg,#00edff22,transparent 55%);border:1px solid #8df9ff66}
+.nimo-play {position:absolute;bottom:7%;left:10%;z-index:1;letter-spacing:.18em;gap:16px}
+.nimo-play svg {color:var(--ice)}
+.nimo-film:focus-visible:after {border:4px solid white}
+@media(prefers-reduced-motion:no-preference){
+  .nimo-film img {transition:transform .75s cubic-bezier(.2,.7,.1,1)}
+  .nimo-film:hover img {transform:scale(1.045)}
+}
+.nimo-intro dialog {margin:auto;background:#020609;color:white;max-width:94vw;max-height:96svh;padding:12px}
+.nimo-intro dialog::backdrop {background:#010509eb}
+.nimo-intro dialog button {display:block;margin-left:auto;padding:10px;color:var(--ice)}
+.nimo-intro video {max-height:82svh;max-width:84vw}
+#home-services {scroll-margin-top:64px}
+@media(max-width:1050px){
+  .nimo-intro {padding-inline:5vw;gap:3vw}
+  .nimo-actions a {padding-inline:14px;font-size:11px}
+  .nimo-disciplines {letter-spacing:.1em}
+}
+@media(max-width:760px){
+  .nimo-intro {grid-template-columns:100%;padding:48px 6vw;gap:40px}
+  .nimo-copy {justify-self:center;width:min(100%,440px)}
+  .nimo-type {font-size:min(29vw,144px);margin:20px 0}
+  .nimo-disciplines {font-size:clamp(8px,2.45vw,11px);gap:.75em}
+  .nimo-actions {margin-top:26px;gap:10px}
+  .nimo-actions a {flex:1;padding:0 5px;gap:6px;font-size:clamp(9px,2.6vw,12px)}
+  .nimo-film {width:min(100%,440px);aspect-ratio:1.12}
+  .nimo-film img {object-position:50% 12%}
+}
+
+.nimo-intro {overflow:hidden;padding-bottom:max(9vh,92px)}
+.nimo-display {position:relative;display:grid;place-items:center;isolation:isolate}
+.nimo-orbit {position:absolute;width:135%;aspect-ratio:1;z-index:-1;pointer-events:none}
+.nimo-orbit:before,.nimo-orbit:after,.nimo-orbit i {content:'';position:absolute;inset:0;border:1px solid #70ebff32;border-radius:50%}
+.nimo-orbit:after {inset:5%;border-style:dashed}
+.nimo-orbit i {border-color:transparent}
+.nimo-orbit i:before {content:'';position:absolute;left:50%;top:-3px;width:6px;height:6px;background:#79fcff;border-radius:50%;box-shadow:0 0 15px 3px #00eaff99}
+.nimo-orbit i:last-child {inset:5%;transform:rotate(130deg)}
+.nimo-pitch {max-width:380px;margin-top:20px;font:400 clamp(16px,1.26vw,20px)/1.52 Arial;color:#c0cfda}
+.nimo-actions {margin-top:26px}
+.nimo-type {font-size:min(12vw,18vh,190px)}
+@media(max-width:760px){
+  .nimo-type {font-size:min(27vw,134px)}
+  .nimo-orbit {width:110%}
+  .nimo-display {width:100%;max-width:440px;margin:auto}
+  .nimo-intro {gap:52px}
+  .nimo-play {left:15%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .nimo-orbit i {animation:orbit-guide 22s linear infinite}
+  .nimo-orbit i:last-child {animation:orbit-guide 34s linear infinite reverse;animation-delay:-11s}
+  @keyframes orbit-guide {from{transform:rotate(65deg)}to{transform:rotate(425deg)}}
+  @supports(animation-timeline: scroll()){
+    body:has(.nimo-intro) nav.fixed:after {content:'';position:absolute;left:0;bottom:0;width:100%;height:2px;background:linear-gradient(90deg,#00eaff,#907aff);transform-origin:left;animation:read-lab linear both;animation-timeline:scroll(root)}
+    @keyframes read-lab {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+}
+.cookie-strip {position:fixed;z-index:480;bottom:12px;left:12px;max-width:min(490px,calc(100vw - 24px));background:#060e18f7;border:1px solid #58eaff45;padding:14px 18px;color:#deecf6;font:14px/1.45 Arial,sans-serif}
+.cookie-strip a {color:#65efff;text-decoration:underline}
+.cookie-strip div {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.cookie-strip button {font-weight:bold;padding:9px 4px}
+.cookie-strip button:last-child {background:#68efff;color:#06111d;padding:9px 12px}
+.cookie-strip label {display:inline-block;margin:8px 16px 0 0}
+.cookie-strip fieldset {margin-top:12px}
+@media(max-width:760px){.cookie-strip {font-size:13px;padding:10px 12px}.nimo-actions a {letter-spacing:.06em}}
+
+/* Keep the film control above the guide's speech bubble. */
+.nimo-film .nimo-play {
+  left:5%;bottom:auto;top:5%;gap:10px;
+  padding:5px 14px 5px 5px;background:#030c16ed;
+  border:1px solid #87faff55;border-radius:100px;
+  font:600 11px/1.3 monospace;letter-spacing:.09em;
+}
+.nimo-play svg {width:34px;height:34px}
+.nimo-film:is(:hover,:focus-visible) .nimo-play {border-color:var(--ice);color:var(--ice)}
+@media (prefers-reduced-motion:no-preference) and (min-width:900px) {
+  @supports (animation-timeline:scroll(root)) {
+    .nimo-display {
+      animation:nikki-depth auto linear both;
+      animation-timeline:scroll(root);
+      animation-range:0px 80vh;
+    }
+    @keyframes nikki-depth {
+      to {translate:0 9vh;scale:.93}
+    }
+  }
+}
+
+.robot-comment-toggle {
+  position:absolute; left:50%; bottom:-14px; translate:-50% 0;
+  z-index:2; pointer-events:auto;
+  display:flex; align-items:center; gap:7px;
+  padding:8px 12px; border-radius:24px;
+  background:#040a10f5; color:#ecfaff;
+  border:1px solid color-mix(in srgb,var(--guide-color) 55%,transparent);
+  font:600 11px/1.2 monospace; letter-spacing:.08em; text-transform:uppercase;
+}
+.robot-comment-toggle span:first-child {
+  width:6px; height:6px; border-radius:50%;
+  background:var(--guide-color); box-shadow:0 0 8px var(--guide-color);
+}
+.robot-comment-toggle span:last-child {font-size:15px}
+.robot-comment-toggle:is(:hover,:focus-visible) {border-color:var(--guide-color)}
+.nimo-actions a:focus-visible,.robot-comment-toggle:focus-visible {outline:2px solid white;outline-offset:4px}
+@media(max-width:760px){
+  .nimo-intro {padding-block:34px 52px;gap:34px}
+  .nimo-actions a {font-size:clamp(10px,2.75vw,12px);letter-spacing:.06em;min-height:48px}
+  .nimo-disciplines {letter-spacing:.06em;font-size:clamp(9px,2.5vw,11px)}
+  .nimo-film .nimo-play {font-size:10px;letter-spacing:.05em}
+}
+@media(prefers-reduced-motion:no-preference){
+  .nimo-actions a,.workshop-card .program-link,.workshop-gallery button {
+    transition:translate .22s ease,background-color .22s,color .22s,box-shadow .22s;
+  }
+  .nimo-actions span,.nimo-play svg,.workshop-card .program-toggle {
+    transition:transform .25s ease,color .25s ease;
+  }
+  .workshop-card .program-toggle:is(:hover,:focus-visible) {color:var(--accent)}
+  .nimo-film:is(:hover,:focus-visible) .nimo-play svg {transform:scale(1.1)}
+  @media(hover:hover){
+    .nimo-actions a:hover,.workshop-card .program-link:hover,.workshop-gallery button:hover {
+      translate:0 -3px;
+      box-shadow:0 8px 24px color-mix(in srgb,var(--accent,#43f4ff) 19%,transparent);
+    }
+    .nimo-actions a:hover span {transform:translateY(3px)}
+  }
+  .nimo-actions a:active,.workshop-card .program-link:active,.workshop-gallery button:active {translate:0 1px}
+}
