@@ -1,3 +1,4 @@
+import ProgramHeading from '../components/ProgramHeading'
 import { useEffect, useRef, useState } from 'react'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
 
@@ -12,7 +13,7 @@ const C = {
   cyan:   '#00DFFF',
 }
 
-const bb  = { fontFamily: "'Bebas Neue', cursive" }
+const bb  = { fontFamily: "'Bebas Neue', Impact, 'Arial Narrow', sans-serif" }
 const bc  = { fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 400 }
 const bar = { fontFamily: "'Barlow', sans-serif",           fontWeight: 300 }
 
@@ -368,7 +369,7 @@ export default function AboutPage() {
   const Sec = ({ children, id }) => (
     <section id={id} style={{ position:'relative', overflow:'hidden', borderBottom:'1px solid rgba(255,255,255,.055)' }}>
       <Atmosphere />
-      <div style={{ position:'relative', zIndex:2, maxWidth:1100, margin:'0 auto', padding:'72px 40px' }}>
+      <div style={{ position:'relative', zIndex:2, maxWidth:1100, margin:'0 auto', padding:'clamp(3rem,7vw,6rem) clamp(24px,4vw,48px)' }}>
         {children}
       </div>
     </section>
@@ -398,12 +399,7 @@ export default function AboutPage() {
           <div key={s} aria-hidden style={{ position:'absolute', borderRadius:'50%', pointerEvents:'none', right:'-80px', top:'50%', transform:'translateY(-50%)', width:s, height:s, border:`1px solid ${i===2?'rgba(255,98,48,.06)':'rgba(255,255,255,.025)'}`, marginLeft:-s/2, marginTop:-s/2 }} />
         ))}
 
-        <GhostNum>00</GhostNum>
-        <Eyebrow>{aboutContent.hero.eyebrow}</Eyebrow>
-
-        <span style={{ ...bb, fontSize:'clamp(3.2rem,9vw,7.5rem)', letterSpacing:'.025em', display:'block', lineHeight:.88, color:'transparent', WebkitTextStroke:'1px rgba(255,255,255,.25)' }}>{aboutContent.hero.titleLine1}</span>
-        <span style={{ ...bb, ...gradOrangePink, fontSize:'clamp(3.2rem,9vw,7.5rem)', letterSpacing:'.025em', display:'block', lineHeight:.88, filter:'drop-shadow(0 0 30px rgba(255,98,48,.22))' }}>{aboutContent.hero.titleLine2}</span>
-        <p style={{ ...bc, fontSize:'clamp(11px,1.5vw,15px)', letterSpacing:'.2em', textTransform:'uppercase', color:C.cyan, marginTop:10, marginBottom:28 }}>{aboutContent.hero.subtitle}</p>
+        <ProgramHeading tone="purple" as="h1" badge={aboutContent.hero.eyebrow} first={aboutContent.hero.titleLine1} second={aboutContent.hero.titleLine2} subtitle={aboutContent.hero.subtitle} />
 
         <div style={{ display:'flex', flexWrap:'wrap', gap:10 }}>
           {aboutContent.hero.highlights.map((c, idx) => (
@@ -579,7 +575,7 @@ export default function AboutPage() {
           </div>
 
           {/* Final CTA */}
-          <div style={{ position:'relative', display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between', gap:20, padding:40, background:'rgba(255,255,255,.02)', border:'1px solid rgba(255,255,255,.07)' }}>
+          <div style={{ position:'relative', display:'flex', flexWrap:'wrap', alignItems:'center', justifyContent:'space-between', gap:20, padding:"clamp(16px,4vw,40px)", background:'rgba(255,255,255,.02)', border:'1px solid rgba(255,255,255,.07)' }}>
             <div style={{ position:'absolute', top:0, left:0, right:0, height:'1.5px', background:`linear-gradient(90deg,${C.orange},${C.pink},${C.purple},transparent)` }} />
             <div style={{ position:'absolute', top:0, left:0, width:22, height:22, borderTop:`2px solid ${C.orange}`, borderLeft:`2px solid ${C.orange}` }} />
             <div style={{ position:'absolute', bottom:0, right:0, width:22, height:22, borderBottom:'2px solid rgba(139,49,232,.5)', borderRight:'2px solid rgba(139,49,232,.5)' }} />
@@ -587,7 +583,7 @@ export default function AboutPage() {
               <span style={{ ...bb, ...gradOrangePink, fontSize:'clamp(2rem,4vw,3.2rem)', letterSpacing:'.03em', lineHeight:.92, display:'block', marginBottom:8 }}>{aboutContent.cta.heading}</span>
               <span style={{ ...bar, fontSize:13.5, color:'rgba(255,255,255,.38)', letterSpacing:'.02em' }}>{aboutContent.cta.body}</span>
             </div>
-            <div style={{ display:'flex', gap:12, flexWrap:'wrap', flexShrink:0 }}>
+            <div style={{ display:'flex', gap:12, flexWrap:'wrap', maxWidth:'100%' }}>
               <BtnPrimary>{aboutContent.cta.primary}</BtnPrimary>
               <BtnGhost>{aboutContent.cta.secondary}</BtnGhost>
             </div>
