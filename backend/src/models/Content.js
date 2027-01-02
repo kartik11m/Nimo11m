@@ -2,6 +2,11 @@ const mongoose = require('mongoose')
 
 const contentSchema = new mongoose.Schema(
   {
+    history: {
+      type: [{ text: String, savedAt: Date }],
+      select: false,
+      default: undefined,
+    },
     key: {
       type: String,
       required: true,
