@@ -1,3 +1,4 @@
+import ProgramHeading from '../components/ProgramHeading'
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
@@ -56,7 +57,7 @@ const stats = [
 ]
 
 // ── Atmosphere layer ───────────────────────────────────────────────
-function Atmosphere({ color = '255,107,53' }) {
+function Atmosphere({ color = '0,214,230' }) {
   return (
     <>
       <div className="absolute -top-[100px] -left-[60px] w-[520px] h-[400px] rounded-full pointer-events-none"
@@ -463,41 +464,13 @@ export default function LabSetupPage() {
     <main className="bg-[#050508] text-[#F0EAD6] overflow-x-hidden" style={dmSans}>
 
       {/* ══ HERO ═════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden px-12 pt-[140px] pb-24 border-b border-white/[.055]">
+      <section className="relative overflow-hidden px-6 md:px-12 program-page-top border-b border-white/[.055]">
         <Atmosphere />
 
         <div className="relative z-[2] max-w-[1100px] mx-auto">
           <div className="flex items-end justify-between gap-12 flex-wrap">
             <div className="max-w-[600px]">
-              {/* Division badge */}
-              <div className="inline-flex items-center gap-3 mb-6">
-                <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-                  <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-                    Nimo Labs
-                  </span>
-                </div>
-                <span className="text-[8px] font-bold tracking-[.35em] uppercase text-[#F0EAD6]/[.25]" style={syne}>
-                  Division B
-                </span>
-              </div>
-
-              <div className="mb-5">
-                <span className="block leading-[.88] tracking-[-0.01em]" style={{
-                  ...bebasNeue, fontSize: 'clamp(52px,10vw,104px)',
-                  WebkitTextStroke: '1px rgba(240,234,214,.35)', color: 'transparent',
-                }}>LAB SETUP</span>
-                <span className="block leading-[.88] tracking-[-0.01em] text-[#FF6B35]" style={{
-                  ...bebasNeue, fontSize: 'clamp(52px,10vw,104px)',
-                  textShadow: '0 0 50px rgba(255,107,53,.38)',
-                }}>DIVISION</span>
-                <span className="block mt-2 font-bold tracking-[.18em] uppercase text-[#00F5FF]"
-                  style={{ ...syne, fontSize: 'clamp(11px,1.5vw,16px)' }}>
-                  STEM Infrastructure · Innovation Labs · Smart Campuses
-                </span>
-              </div>
-
-              <div className="w-14 h-px mb-6" style={{ background: 'linear-gradient(90deg,#FF6B35,transparent)' }} />
+              <ProgramHeading contentKey="labs.hero" tone="cyan" as="h1" badge="Nimo Labs &middot; Division B" first="Lab Setup" second="Division" subtitle="STEM Infrastructure &middot; Innovation Labs &middot; Smart Campuses" />
               <p className="font-light leading-[1.9] text-[#F0EAD6]/50 max-w-[500px] mb-8"
                 style={{ ...dmSans, fontSize: 'clamp(13px,1.3vw,16px)' }}>
                 We design, build, equip, and support world-class STEM labs for schools,
@@ -552,28 +525,14 @@ export default function LabSetupPage() {
       </section>
 
       {/* ══ SOLUTIONS ════════════════════════════════════════════ */}
-      <section id="solutions" className="relative overflow-hidden px-12 py-20 border-b border-white/[.055]">
+      <section id="solutions" className="relative overflow-hidden px-6 md:px-12 py-20 border-b border-white/[.055]">
         <Atmosphere color="0,245,255" />
 
         <div className="relative z-[2] max-w-[1100px] mx-auto">
           {/* Header */}
           <div className="flex items-end justify-between gap-8 flex-wrap mb-10">
             <div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-                <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-                  8 Lab Types
-                </span>
-              </div>
-              <span className="block leading-[.9]" style={{
-                ...bebasNeue, fontSize: 'clamp(36px,5.5vw,60px)',
-                WebkitTextStroke: '1px rgba(240,234,214,.35)', color: 'transparent',
-              }}>OUR</span>
-              <span className="block leading-[.9] text-[#FF6B35]" style={{
-                ...bebasNeue, fontSize: 'clamp(36px,5.5vw,60px)',
-                textShadow: '0 0 30px rgba(255,107,53,.35)',
-              }}>SOLUTIONS</span>
-              <div className="w-14 h-px mt-5" style={{ background: 'linear-gradient(90deg,#FF6B35,transparent)' }} />
+              <ProgramHeading contentKey="labs.solutions" tone="cyan" badge="8 Lab Types" first="Our" second="Solutions" />
             </div>
             <p className="font-light text-[#F0EAD6]/40 max-w-[340px] text-[13px] leading-[1.7]" style={dmSans}>
               Select your institution type below to see the most relevant lab solutions for you.
@@ -635,27 +594,13 @@ export default function LabSetupPage() {
       </section>
 
       {/* ══ PROCESS ══════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden px-12 py-20 border-b border-white/[.055]">
+      <section className="relative overflow-hidden px-6 md:px-12 py-20 border-b border-white/[.055]">
         <Atmosphere color="168,85,247" />
 
         <div className="relative z-[2] max-w-[1100px] mx-auto">
           <div className="flex items-end justify-between gap-10 flex-wrap mb-14">
             <div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-                <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-                  How It Works
-                </span>
-              </div>
-              <span className="block leading-[.9]" style={{
-                ...bebasNeue, fontSize: 'clamp(36px,5.5vw,60px)',
-                WebkitTextStroke: '1px rgba(240,234,214,.35)', color: 'transparent',
-              }}>FROM VISIT</span>
-              <span className="block leading-[.9] text-[#FF6B35]" style={{
-                ...bebasNeue, fontSize: 'clamp(36px,5.5vw,60px)',
-                textShadow: '0 0 30px rgba(255,107,53,.35)',
-              }}>TO LIVE LAB</span>
-              <div className="w-14 h-px mt-5" style={{ background: 'linear-gradient(90deg,#FF6B35,transparent)' }} />
+              <ProgramHeading contentKey="labs.process" tone="cyan" badge="How It Works" first="From Visit" second="To Live Lab" />
             </div>
             <p className="font-light text-[#F0EAD6]/40 max-w-[320px] text-[13px] leading-[1.7]" style={dmSans}>
               Every lab we build follows the same proven 5-step process — transparent, on-schedule, and fully documented.
@@ -678,25 +623,11 @@ export default function LabSetupPage() {
       </section>
 
       {/* ══ WHY US ═══════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden px-12 py-20 border-b border-white/[.055]">
+      <section className="relative overflow-hidden px-6 md:px-12 py-20 border-b border-white/[.055]">
         <Atmosphere />
         <div className="relative z-[2] max-w-[1100px] mx-auto">
           <div className="mb-12">
-            <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-              <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-                Why Nimo Labs
-              </span>
-            </div>
-            <span className="block leading-[.9]" style={{
-              ...bebasNeue, fontSize: 'clamp(36px,5.5vw,60px)',
-              WebkitTextStroke: '1px rgba(240,234,214,.35)', color: 'transparent',
-            }}>WHAT MAKES</span>
-            <span className="block leading-[.9] text-[#FF6B35]" style={{
-              ...bebasNeue, fontSize: 'clamp(36px,5.5vw,60px)',
-              textShadow: '0 0 30px rgba(255,107,53,.35)',
-            }}>US DIFFERENT</span>
-            <div className="w-14 h-px mt-5" style={{ background: 'linear-gradient(90deg,#FF6B35,transparent)' }} />
+            <ProgramHeading contentKey="labs.benefits" tone="cyan" badge="Why Nimo Labs" first="What Makes" second="Us Different" />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {whyUsData.map(item => (
@@ -713,25 +644,11 @@ export default function LabSetupPage() {
       </section>
 
       {/* ══ PACKAGES ═════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden px-12 py-20 border-b border-white/[.055]">
+      <section className="relative overflow-hidden px-6 md:px-12 py-20 border-b border-white/[.055]">
         <Atmosphere color="0,245,255" />
         <div className="relative z-[2] max-w-[1100px] mx-auto">
           <div className="mb-12">
-            <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-              <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-                Pricing
-              </span>
-            </div>
-            <span className="block leading-[.9]" style={{
-              ...bebasNeue, fontSize: 'clamp(36px,5.5vw,60px)',
-              WebkitTextStroke: '1px rgba(240,234,214,.35)', color: 'transparent',
-            }}>LAB</span>
-            <span className="block leading-[.9] text-[#FF6B35]" style={{
-              ...bebasNeue, fontSize: 'clamp(36px,5.5vw,60px)',
-              textShadow: '0 0 30px rgba(255,107,53,.35)',
-            }}>PACKAGES</span>
-            <div className="w-14 h-px mt-5" style={{ background: 'linear-gradient(90deg,#FF6B35,transparent)' }} />
+            <ProgramHeading contentKey="labs.packages" tone="cyan" badge="Pricing" first="Lab" second="Packages" />
           </div>
           <div className="mb-8">
             {isOwner && (
@@ -760,7 +677,7 @@ export default function LabSetupPage() {
       </section>
 
       {/* ══ CLOSING CTA ══════════════════════════════════════════ */}
-      <section className="relative overflow-hidden px-12 py-24">
+      <section className="relative overflow-hidden px-6 md:px-12 py-24">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] rounded-full pointer-events-none"
           style={{ background: 'radial-gradient(ellipse,rgba(255,107,53,.09) 0%,transparent 70%)' }} />
         <div className="absolute inset-0 pointer-events-none" style={{
@@ -771,22 +688,7 @@ export default function LabSetupPage() {
         <div className="relative z-[2] max-w-[1100px] mx-auto text-center">
           <div className="h-[1.5px] mb-10"
             style={{ background: 'linear-gradient(90deg,transparent,#FF6B35,#A855F7,transparent)' }} />
-          <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-6">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-            <span className="text-[9px] font-bold tracking-[.42em] uppercase text-[#FF6B35]" style={syne}>
-              Free Site Assessment
-            </span>
-          </div>
-          <span className="block leading-[.88]" style={{
-            ...bebasNeue, fontSize: 'clamp(40px,7vw,80px)',
-            WebkitTextStroke: '1px rgba(240,234,214,.35)', color: 'transparent',
-          }}>READY TO BUILD</span>
-          <span className="block leading-[.88] text-[#FF6B35]" style={{
-            ...bebasNeue, fontSize: 'clamp(40px,7vw,80px)',
-            textShadow: '0 0 50px rgba(255,107,53,.4)',
-          }}>YOUR LAB?</span>
-          <div className="w-14 h-px mx-auto my-7"
-            style={{ background: 'linear-gradient(90deg,transparent,#FF6B35,transparent)' }} />
+          <ProgramHeading contentKey="labs.cta" tone="cyan" centered badge="Free Site Assessment" first="Ready To Build" second="Your Lab?" />
           <p className="font-light text-[#F0EAD6]/45 max-w-[500px] mx-auto mb-10 leading-[1.9]"
             style={{ ...dmSans, fontSize: 'clamp(13px,1.3vw,15px)' }}>
             Book a free site assessment. Our team visits your campus, evaluates your space, and delivers a
