@@ -1,3 +1,4 @@
+import { cardTone, ownerAccent } from '../styles/accents'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useOwnerAuth } from '../context/OwnerAuthContext'
@@ -125,6 +126,7 @@ const cardTemplates = {
 }
 
 export default function CardActions({ cardType, cardId, cardData, onCardAdded, onCardDeleted, showAddButton = false, showEditDelete = false, page = 'achievements' }) {
+  const actionStyle = ownerAccent(cardTone[cardType])
   const { isOwner, addCard, deleteCard, updateCard } = useOwnerAuth()
   const [showAddForm, setShowAddForm] = useState(false)
   const [showEditForm, setShowEditForm] = useState(false)
@@ -234,13 +236,13 @@ export default function CardActions({ cardType, cardId, cardData, onCardAdded, o
       <>
         <button
           onClick={() => setShowAddForm(true)}
-          className="px-4 py-2 text-sm font-bold rounded-lg bg-gradient-to-r from-[#FF6B35] to-[#FF8A50] text-white hover:from-[#FF8A50] hover:to-[#FFA070] transition-all duration-300 shadow-lg hover:shadow-xl"
+          className="owner-action" style={actionStyle}
         >
           + Add {cardType}
         </button>
 
         {showAddForm && portalRoot && createPortal(
-          <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+          <div className="owner-dialog fixed inset-0 bg-black/70 flex items-center justify-center z-[110] p-4" style={actionStyle}>
             <div className="bg-[#0a0a0d] border border-white/20 rounded-lg p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
               <h3 className="text-2xl font-bold text-white mb-6">Add New {cardType}</h3>
               <form onSubmit={handleAddSubmit} className="space-y-4">
@@ -291,7 +293,7 @@ export default function CardActions({ cardType, cardId, cardData, onCardAdded, o
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 px-4 py-2 bg-gradient-to-r from-[#FF6B35] to-[#FF8A50] text-white font-bold rounded hover:from-[#FF8A50] hover:to-[#FFA070] disabled:opacity-50"
+                    className="owner-action flex-1" style={actionStyle}
                   >
                     {loading ? 'Adding...' : 'Add Card'}
                   </button>
@@ -319,23 +321,17 @@ export default function CardActions({ cardType, cardId, cardData, onCardAdded, o
         <div className="flex gap-1">
           <button
             onClick={() => setShowEditForm(true)}
-            className="px-2 py-1 text-xs font-semibold rounded bg-blue-500/20 text-blue-300 hover:bg-blue-500/30 border border-blue-500/30 transition-all"
-            title="Edit card"
-          >
-            ✎
-          </button>
+            className="owner-edit" style={actionStyle}
+            title="Edit card" aria-label={'Edit '+cardType}>Edit</button>
           <button
             onClick={() => setShowDeleteConfirm(true)}
             className="px-2 py-1 text-xs font-semibold rounded bg-red-500/20 text-red-300 hover:bg-red-500/30 border border-red-500/30 transition-all"
-            title="Delete card"
-          >
-            🗑
-          </button>
+            title="Delete card" aria-label={'Delete '+cardType}>Delete</button>
         </div>
 
         {/* Edit Form Modal */}
         {showEditForm && portalRoot && createPortal(
-          <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+          <div className="owner-dialog fixed inset-0 bg-black/70 flex items-center justify-center z-[110] p-4" style={actionStyle}>
             <div className="bg-[#0a0a0d] border border-white/20 rounded-lg p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
               <h3 className="text-2xl font-bold text-white mb-6">Edit {cardType}</h3>
               <form onSubmit={handleEditSubmit} className="space-y-4">
@@ -386,7 +382,7 @@ export default function CardActions({ cardType, cardId, cardData, onCardAdded, o
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex-1 px-4 py-2 bg-gradient-to-r from-[#FF6B35] to-[#FF8A50] text-white font-bold rounded hover:from-[#FF8A50] hover:to-[#FFA070] disabled:opacity-50"
+                    className="owner-action flex-1" style={actionStyle}
                   >
                     {loading ? 'Saving...' : 'Save Changes'}
                   </button>
@@ -406,7 +402,7 @@ export default function CardActions({ cardType, cardId, cardData, onCardAdded, o
 
         {/* Delete Confirmation Modal */}
         {showDeleteConfirm && portalRoot && createPortal(
-          <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+          <div className="owner-dialog fixed inset-0 bg-black/70 flex items-center justify-center z-[110] p-4" style={actionStyle}>
             <div className="bg-[#0a0a0d] border border-white/20 rounded-lg p-6 max-w-md w-full">
               <h3 className="text-xl font-bold text-white mb-4">Delete Confirmation</h3>
               <p className="text-gray-300 mb-6">Are you sure you want to delete this {cardType}? This action cannot be undone.</p>
