@@ -1,26 +1,32 @@
+import ProgramHeading from '../components/ProgramHeading'
+import { useSearchParams } from 'react-router-dom'
+import { programs } from '../data/programs'
 import { useEffect, useState } from "react";
 
-const bebasNeue = { fontFamily: "'Bebas Neue', sans-serif" };
+const bebasNeue = { fontFamily: "'Bebas Neue', Impact, 'Arial Narrow', sans-serif" };
 const syne      = { fontFamily: "'Syne', sans-serif" };
 const dmSans    = { fontFamily: "'DM Sans', sans-serif" };
 
 const infoCards = [
-  { label: "Workshops", value: "Arduino · ESP32 · Robotics" },
-  { label: "Formats",   value: "Summer camp · In-school · Hybrid" },
+  { label: "Workshops", value: "Arduino / ESP32 / Robotics" },
+  { label: "Formats",   value: "Summer camp / In-school / Hybrid" },
 ];
 
 export default function Book() {
+  const [params] = useSearchParams()
+  const preferred = programs.find(p => p.id === params.get('program')) || programs[0]
   const [form, setForm] = useState({
     name: '',
     email: '',
     organization: '',
-    program: 'Arduino Workshop',
+    program: preferred.name,
     message: '',
   })
   const [submitState, setSubmitState] = useState('idle')
   const [error, setError] = useState('')
 
   useEffect(() => {
+    window.scrollTo(0,0)
     const link = document.createElement("link");
     link.rel  = "stylesheet";
     link.href =
@@ -37,9 +43,9 @@ export default function Book() {
     border: "1px solid rgba(255,255,255,.1)",
     padding: "12px 16px",
     color: "#F0EAD6",
-    outline: "none",
+    outlineOffset: "3px",
     ...dmSans,
-    fontSize: "13px",
+    fontSize: "16px",
     letterSpacing: "0.02em",
   };
 
@@ -59,7 +65,10 @@ export default function Book() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message) return;
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) {
+      setError('Please enter your name, email and event details.')
+      return
+    }
 
     setSubmitState('sending');
     setError('');
@@ -85,7 +94,7 @@ export default function Book() {
       }
 
       setSubmitState('done');
-      setForm({ name: '', email: '', organization: '', program: 'Arduino Workshop', message: '' });
+      setForm({ name: '', email: '', organization: '', program: preferred.name, message: '' });
     } catch (err) {
       setSubmitState('idle');
       setError(err.message || 'We could not submit your booking request.');
@@ -137,65 +146,19 @@ export default function Book() {
       />
 
       {/* ── Content ── */}
-      <section className="relative z-[2] px-8 pt-28 pb-28 md:px-16 lg:px-24">
+      <section className="program-intro relative z-[2] px-6 md:px-12">
         <div className="max-w-6xl mx-auto">
           <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
 
             {/* ── LEFT ── */}
             <div>
 
-              {/* Eyebrow badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-[7px] bg-[#FF6B35]/[.07] border border-[#FF6B35]/[.22] mb-[22px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35] animate-pulse" />
-                <span
-                  className="text-[9px] font-bold tracking-[.38em] uppercase text-[#FF6B35]"
-                  style={syne}
-                >
-                  Book a Workshop
-                </span>
-              </div>
-
-              {/* Title */}
-              <div className="mb-[18px]">
-                <span
-                  className="block leading-[.9] tracking-[-0.01em]"
-                  style={{
-                    ...bebasNeue,
-                    fontSize: "clamp(38px,6vw,68px)",
-                    WebkitTextStroke: "1px rgba(240,234,214,.4)",
-                    color: "transparent",
-                  }}
-                >
-                  DESIGN YOUR NEXT
-                </span>
-                <span
-                  className="block leading-[.9] tracking-[-0.01em] text-[#FF6B35]"
-                  style={{
-                    ...bebasNeue,
-                    fontSize: "clamp(38px,6vw,68px)",
-                    textShadow: "0 0 40px rgba(255,107,53,.35)",
-                  }}
-                >
-                  ROBOTICS WORKSHOP
-                </span>
-                <span
-                  className="block mt-1.5 font-bold tracking-[.18em] uppercase text-[#00F5FF]"
-                  style={{ ...syne, fontSize: "clamp(11px,1.6vw,16px)" }}
-                >
-                  Summer Camp · Campus Event · In-School
-                </span>
-              </div>
-
-              {/* Rule */}
-              <div
-                className="w-14 h-px my-5"
-                style={{ background: "linear-gradient(90deg,#FF6B35,transparent)" }}
-              />
+              <ProgramHeading contentKey="book.hero" as="h1" badge="Book a Workshop" first="Design Your Next" second="Robotics Workshop" subtitle="Summer Camp &middot; Campus Event &middot; In-School" />
 
               {/* Body */}
               <p
-                className="font-light leading-[1.8] text-[#F0EAD6]/50 max-w-[420px] mb-8 tracking-[.02em]"
-                style={{ ...dmSans, fontSize: "clamp(13px,1.3vw,15px)" }}
+                className="font-normal leading-[1.75] text-[#F0EAD6]/75 max-w-[420px] mb-8 tracking-[.02em]"
+                style={{ ...dmSans, fontSize: "clamp(15px,1.3vw,17px)" }}
               >
                 Share your student group, location and learning goals, and we'll
                 build a program that fits your school, college or STEM event.
@@ -230,7 +193,7 @@ export default function Book() {
             </div>
 
             {/* ── RIGHT — FORM CARD ── */}
-            <div className="relative bg-white/[.03] border border-white/[.07] backdrop-blur-xl p-8">
+            <div className="relative bg-white/[.03] border border-white/[.07] backdrop-blur-xl p-5 sm:p-8">
 
               {/* Corner brackets */}
               <div className="absolute top-0 left-0 w-7 h-7 border-t border-l border-[#FF6B35] pointer-events-none" />
@@ -260,17 +223,17 @@ export default function Book() {
                 {/* Name */}
                 <label>
                   <span
-                    className="block text-[9px] font-bold tracking-[.35em] uppercase text-[#F0EAD6]/[.28] mb-1"
+                    className="block text-[11px] font-bold tracking-[.14em] uppercase text-white/75 mb-1"
                     style={syne}
                   >
                     Your Name
                   </span>
                   <input
-                    name="name"
+                    name="name" required autoComplete="name"
                     value={form.name}
                     onChange={handleChange}
                     style={inputClass}
-                    placeholder="Ayesha"
+                    placeholder="Your full name"
                     onFocus={handleFocus}
                     onBlur={handleBlur}
                   />
@@ -279,14 +242,14 @@ export default function Book() {
                 {/* Email */}
                 <label>
                   <span
-                    className="block text-[9px] font-bold tracking-[.35em] uppercase text-[#F0EAD6]/[.28] mb-1"
+                    className="block text-[11px] font-bold tracking-[.14em] uppercase text-white/75 mb-1"
                     style={syne}
                   >
                     Email Address
                   </span>
                   <input
                     type="email"
-                    name="email"
+                    name="email" required autoComplete="email"
                     value={form.email}
                     onChange={handleChange}
                     style={inputClass}
@@ -299,7 +262,7 @@ export default function Book() {
                 {/* Organization */}
                 <label>
                   <span
-                    className="block text-[9px] font-bold tracking-[.35em] uppercase text-[#F0EAD6]/[.28] mb-1"
+                    className="block text-[11px] font-bold tracking-[.14em] uppercase text-white/75 mb-1"
                     style={syne}
                   >
                     Organization
@@ -318,7 +281,7 @@ export default function Book() {
                 {/* Program */}
                 <label>
                   <span
-                    className="block text-[9px] font-bold tracking-[.35em] uppercase text-[#F0EAD6]/[.28] mb-1"
+                    className="block text-[11px] font-bold tracking-[.14em] uppercase text-white/75 mb-1"
                     style={syne}
                   >
                     Preferred Program
@@ -331,23 +294,20 @@ export default function Book() {
                     onFocus={handleFocus}
                     onBlur={handleBlur}
                   >
-                    <option style={{ background: "#0d0d10" }}>Arduino Workshop</option>
-                    <option style={{ background: "#0d0d10" }}>ESP32 Bootcamp</option>
-                    <option style={{ background: "#0d0d10" }}>Robotics Showcase</option>
-                    <option style={{ background: "#0d0d10" }}>Custom Program</option>
+                    {programs.map(p=><option key={p.id} style={{background:'#0d0d10'}}>{p.name}</option>)}
                   </select>
                 </label>
 
                 {/* Message */}
                 <label>
                   <span
-                    className="block text-[9px] font-bold tracking-[.35em] uppercase text-[#F0EAD6]/[.28] mb-1"
+                    className="block text-[11px] font-bold tracking-[.14em] uppercase text-white/75 mb-1"
                     style={syne}
                   >
                     Message / Event Details
                   </span>
                   <textarea
-                    name="message"
+                    name="message" required
                     value={form.message}
                     onChange={handleChange}
                     rows={5}
@@ -375,7 +335,7 @@ export default function Book() {
                   style={syne}
                   disabled={submitState === 'sending'}
                 >
-                  {submitState === 'sending' ? 'Submitting...' : submitState === 'done' ? 'Request Sent ✓' : 'Submit Request'}
+                  {submitState === 'sending' ? 'Submitting...' : submitState === 'done' ? 'Request sent' : 'Submit Request'}
                 </button>
               </form>
             </div>
@@ -386,3 +346,6 @@ export default function Book() {
     </main>
   );
 }
+
+
+
