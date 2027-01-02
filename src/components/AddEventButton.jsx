@@ -1,3 +1,4 @@
+import { ownerAccent } from '../styles/accents'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 
@@ -96,7 +97,7 @@ export default function AddEventButton({ onEventAdded }) {
     <>
       <button
         onClick={() => setShowForm(true)}
-        className="font-condensed font-normal text-[10px] tracking-[.35em] uppercase px-6 py-3 bg-[#A855F7] hover:bg-[#A855F7]/90 text-white border-none cursor-pointer transition-all duration-300 flex items-center gap-2"
+        className="owner-action" style={ownerAccent('orange')}
       >
         <span>+ Add New Event</span>
       </button>
@@ -169,7 +170,7 @@ export default function AddEventButton({ onEventAdded }) {
               </label>
 
               <div className="flex gap-3 pt-4">
-                <button type="submit" disabled={loading} className="flex-1 px-4 py-2 bg-[#FF6B35] hover:bg-[#FF6B35]/90 text-white rounded font-semibold disabled:opacity-50">
+                <button type="submit" disabled={loading} className="owner-action flex-1" style={ownerAccent('orange')}>
                   {loading ? 'Creating...' : 'Create Event'}
                 </button>
                 <button type="button" onClick={() => setShowForm(false)} className="flex-1 px-4 py-2 bg-white/5 hover:bg-white/10 text-white rounded border border-white/10">
