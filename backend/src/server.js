@@ -61,29 +61,7 @@ const initializeCourses = require('./utils/initializeCourses')
 const initializeEvents = require('./utils/initializeEvents')
 const initializeCards = require('./utils/initializeCards')
 
-// ── Connect to MongoDB on startup (before middleware) ─────────
-connectDB().catch((err) => {
-  console.error('⚠️  MongoDB connection failed on startup:', err.message)
-})
-
-app.use(async (req, res, next) => {
-  // Allow health check and root without blocking on DB
-  if (req.path === '/' || req.path === '/health') {
-    return next()
-  }
-
-  try {
-    await connectDB()
-    next()
-  } catch (err) {
-    console.error('DB middleware connection error:', err.message)
-    res.status(500).json({
-      success: false,
-      message: `Database Connection Failed: ${err.message}`,
-      hint: 'Ensure MONGODB_URI or MONGODB_ATLAS_URI is set in Vercel Environment Variables and MongoDB Atlas IP access list includes 0.0.0.0/0',
-    })
-  }
-})
+connectDB()
 
 // ── Initialize Owner Account ──────────────────────────────────
 setTimeout(() => {
@@ -127,18 +105,6 @@ app.get('/health', (req, res) => {
     status: 'OK', 
     timestamp: new Date().toISOString(),
     environment: process.env.NODE_ENV 
-  })
-})
-
-// ── Root + Favicon ───────────────────────────────────────────
-app.get('/favicon.ico', (req, res) => res.status(204).end())
-
-app.get('/', (req, res) => {
-  res.status(200).json({
-    success: true,
-    service: 'Nimo Labs Backend',
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV
   })
 })
 
